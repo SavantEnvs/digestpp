@@ -167,6 +167,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3c1c07aa70580501eb59149956b5ee33"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a3c1c07aa70580501eb59149956b5ee33">digest</a> (T *buf, size_t len) const</td></tr>
 <tr class="memdesc:a3c1c07aa70580501eb59149956b5ee33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Output binary digest into user-provided preallocated buffer.  <br /></td></tr>
 <tr class="separator:a3c1c07aa70580501eb59149956b5ee33"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaee4594f3232f66f7900c838ba984fec" id="r_aaee4594f3232f66f7900c838ba984fec"><td class="memTemplParams" colspan="2">template&lt;typename T , size_t N, typename H  = HashProvider, typename std::enable_if&lt; <a class="el" href="structdigestpp_1_1detail_1_1is__byte.html">detail::is_byte</a>&lt; T &gt;::value &amp;&amp;!<a class="el" href="structdigestpp_1_1detail_1_1is__xof.html">detail::is_xof</a>&lt; H &gt;::value &gt;::type *  = nullptr&gt; </td></tr>
+<tr class="memitem:aaee4594f3232f66f7900c838ba984fec"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#aaee4594f3232f66f7900c838ba984fec">digest</a> (T(&amp;arr)[N]) const</td></tr>
+<tr class="memdesc:aaee4594f3232f66f7900c838ba984fec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Output binary digest into a C array.  <br /></td></tr>
+<tr class="separator:aaee4594f3232f66f7900c838ba984fec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a005dcbc13f2d6fac5b516cd5d92de7a5" id="r_a005dcbc13f2d6fac5b516cd5d92de7a5"><td class="memTemplParams" colspan="2">template&lt;typename T , size_t N, typename H  = HashProvider, typename std::enable_if&lt; <a class="el" href="structdigestpp_1_1detail_1_1is__byte.html">detail::is_byte</a>&lt; T &gt;::value &amp;&amp;!<a class="el" href="structdigestpp_1_1detail_1_1is__xof.html">detail::is_xof</a>&lt; H &gt;::value &gt;::type *  = nullptr&gt; </td></tr>
+<tr class="memitem:a005dcbc13f2d6fac5b516cd5d92de7a5"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a005dcbc13f2d6fac5b516cd5d92de7a5">digest</a> (std::array&lt; T, N &gt; &amp;arr) const</td></tr>
+<tr class="memdesc:a005dcbc13f2d6fac5b516cd5d92de7a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Output binary digest into std::array.  <br /></td></tr>
+<tr class="separator:a005dcbc13f2d6fac5b516cd5d92de7a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a933121da1174c66deb2961ccb7136433" id="r_a933121da1174c66deb2961ccb7136433"><td class="memTemplParams" colspan="2">template&lt;typename OI , typename H  = HashProvider, typename std::enable_if&lt;!<a class="el" href="structdigestpp_1_1detail_1_1is__xof.html">detail::is_xof</a>&lt; H &gt;::value &gt;::type *  = nullptr&gt; </td></tr>
 <tr class="memitem:a933121da1174c66deb2961ccb7136433"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a933121da1174c66deb2961ccb7136433">digest</a> (OI it) const</td></tr>
 <tr class="memdesc:a933121da1174c66deb2961ccb7136433"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write binary digest into an output iterator.  <br /></td></tr>
@@ -251,7 +259,7 @@ template&lt;typename H  = HashProvider, typename std::enable_if&lt;!<a class="el
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -533,7 +541,7 @@ template&lt;typename T , typename std::enable_if&lt; <a class="el" href="structd
 </dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
-    <tr><td class="paramname">std::runtime_error</td><td>if a stream error occurs (badbit, or failbit without eofbit) </td></tr>
+    <tr><td class="paramname">std::runtime_error</td><td>if a stream error occurs, or if the stream is already at its end. Absorbing an empty stream which was not read before is fine. </td></tr>
   </table>
   </dd>
 </dl>
@@ -547,7 +555,7 @@ template&lt;typename T , typename std::enable_if&lt; <a class="el" href="structd
 </div>
 </div>
 <a id="a933121da1174c66deb2961ccb7136433" name="a933121da1174c66deb2961ccb7136433"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a933121da1174c66deb2961ccb7136433">&#9670;&#160;</a></span>digest() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a933121da1174c66deb2961ccb7136433">&#9670;&#160;</a></span>digest() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -574,6 +582,7 @@ template&lt;typename OI , typename H  = HashProvider, typename std::enable_if&lt
 </div><div class="memdoc">
 
 <p>Write binary digest into an output iterator. </p>
+<p>No bounds checking is possible here. Do not pass a raw pointer unless it points to at least as many bytes as the digest size; prefer digest(buf, len).</p>
 <p>This function does not change the state of the hasher and can be called multiple times, producing the same result. To reset the state and start new digest calculation, use <a class="el" href="#a326f76f7f383d4ab137f2094407b1013">reset</a> function.</p>
 <dl class="section user"><dt>Available if:</dt><dd>HashProvider is a hash function (not XOF)</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -590,8 +599,52 @@ template&lt;typename OI , typename H  = HashProvider, typename std::enable_if&lt
 
 </div>
 </div>
+<a id="a005dcbc13f2d6fac5b516cd5d92de7a5" name="a005dcbc13f2d6fac5b516cd5d92de7a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a005dcbc13f2d6fac5b516cd5d92de7a5">&#9670;&#160;</a></span>digest() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class HashProvider , template&lt; class &gt; class Mixin = mixin::null_mixin&gt; </div>
+<div class="memtemplate">
+template&lt;typename T , size_t N, typename H  = HashProvider, typename std::enable_if&lt; <a class="el" href="structdigestpp_1_1detail_1_1is__byte.html">detail::is_byte</a>&lt; T &gt;::value &amp;&amp;!<a class="el" href="structdigestpp_1_1detail_1_1is__xof.html">detail::is_xof</a>&lt; H &gt;::value &gt;::type *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classdigestpp_1_1hasher.html">digestpp::hasher</a>&lt; HashProvider, Mixin &gt;::digest </td>
+          <td>(</td>
+          <td class="paramtype">std::array&lt; T, N &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>arr</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Output binary digest into std::array. </p>
+<dl class="section user"><dt>Available if:</dt><dd>HashProvider is a hash function (not XOF)</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">arr</td><td>Array to write the digest to; must be of byte type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>if the array is not big enough to fit the calculated digest </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a3c1c07aa70580501eb59149956b5ee33" name="a3c1c07aa70580501eb59149956b5ee33"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3c1c07aa70580501eb59149956b5ee33">&#9670;&#160;</a></span>digest() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c1c07aa70580501eb59149956b5ee33">&#9670;&#160;</a></span>digest() <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -641,6 +694,51 @@ template&lt;typename T , typename H  = HashProvider, typename std::enable_if&lt;
 <div class="line"><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span> buf[32];</div>
 <div class="line"><a class="code hl_typedef" href="group__SHA3.html#gae4fe481989a72c06b7c13edb958849ae">digestpp::sha3</a>(256).absorb(<span class="stringliteral">&quot;The quick brown fox jumps over the lazy dog&quot;</span>).digest(buf, <span class="keyword">sizeof</span>(buf));</div>
 </div><!-- fragment --> </dd></dl>
+
+</div>
+</div>
+<a id="aaee4594f3232f66f7900c838ba984fec" name="aaee4594f3232f66f7900c838ba984fec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaee4594f3232f66f7900c838ba984fec">&#9670;&#160;</a></span>digest() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class HashProvider , template&lt; class &gt; class Mixin = mixin::null_mixin&gt; </div>
+<div class="memtemplate">
+template&lt;typename T , size_t N, typename H  = HashProvider, typename std::enable_if&lt; <a class="el" href="structdigestpp_1_1detail_1_1is__byte.html">detail::is_byte</a>&lt; T &gt;::value &amp;&amp;!<a class="el" href="structdigestpp_1_1detail_1_1is__xof.html">detail::is_xof</a>&lt; H &gt;::value &gt;::type *  = nullptr&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classdigestpp_1_1hasher.html">digestpp::hasher</a>&lt; HashProvider, Mixin &gt;::digest </td>
+          <td>(</td>
+          <td class="paramtype">T(&amp;)</td>          <td class="paramname"><span class="paramname"><em>arr</em></span>[N]</td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Output binary digest into a C array. </p>
+<p>Same as digest(buf, len), with the length taken from the array type.</p>
+<dl class="section user"><dt>Available if:</dt><dd>HashProvider is a hash function (not XOF)</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[out]</td><td class="paramname">arr</td><td>Array to write the digest to; must be of byte type </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>if the array is not big enough to fit the calculated digest </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

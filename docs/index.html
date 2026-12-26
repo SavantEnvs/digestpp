@@ -127,7 +127,7 @@ Working with Strings</h2>
 <div class="line">x.<a class="code hl_function" href="classdigestpp_1_1hasher.html#a24dd992942efbd02af353366e186625e">absorb</a>(<span class="stringliteral">&quot;jumps over the lazy dog&quot;</span>);</div>
 <div class="line">std::cout &lt;&lt; x.<a class="code hl_function" href="classdigestpp_1_1hasher.html#a1bc08bdd98e7580e14f8f9b971708c54">hexdigest</a>() &lt;&lt; std::endl;</div>
 <div class="ttc" id="aclassdigestpp_1_1hasher_html"><div class="ttname"><a href="classdigestpp_1_1hasher.html">digestpp::hasher</a></div><div class="ttdoc">Main class template implementing the public API for hashing.</div><div class="ttdef"><b>Definition</b> hasher.hpp:42</div></div>
-<div class="ttc" id="aclassdigestpp_1_1hasher_html_a1bc08bdd98e7580e14f8f9b971708c54"><div class="ttname"><a href="classdigestpp_1_1hasher.html#a1bc08bdd98e7580e14f8f9b971708c54">digestpp::hasher::hexdigest</a></div><div class="ttdeci">std::string hexdigest() const</div><div class="ttdoc">Return hex digest of absorbed data.</div><div class="ttdef"><b>Definition</b> hasher.hpp:398</div></div>
+<div class="ttc" id="aclassdigestpp_1_1hasher_html_a1bc08bdd98e7580e14f8f9b971708c54"><div class="ttname"><a href="classdigestpp_1_1hasher.html#a1bc08bdd98e7580e14f8f9b971708c54">digestpp::hasher::hexdigest</a></div><div class="ttdeci">std::string hexdigest() const</div><div class="ttdoc">Return hex digest of absorbed data.</div><div class="ttdef"><b>Definition</b> hasher.hpp:445</div></div>
 <div class="ttc" id="aclassdigestpp_1_1hasher_html_a24dd992942efbd02af353366e186625e"><div class="ttname"><a href="classdigestpp_1_1hasher.html#a24dd992942efbd02af353366e186625e">digestpp::hasher::absorb</a></div><div class="ttdeci">hasher &amp; absorb(const T *data, size_t len)</div><div class="ttdoc">Absorbs bytes from a C-style pointer to character buffer.</div><div class="ttdef"><b>Definition</b> hasher.hpp:91</div></div>
 </div><!-- fragment --> <h2><a class="anchor" id="autotoc_md6"></a>
 Hashing Binary Data</h2>
@@ -141,7 +141,7 @@ Hashing Binary Data</h2>
 <div class="ttc" id="agroup__SHA2_html_gaffd7a1c48ea3fbb97adc51154e534e37"><div class="ttname"><a href="group__SHA2.html#gaffd7a1c48ea3fbb97adc51154e534e37">digestpp::sha512</a></div><div class="ttdeci">hasher&lt; detail::sha2_provider&lt; uint64_t &gt; &gt; sha512</div><div class="ttdoc">SHA-512 hash function.</div><div class="ttdef"><b>Definition</b> sha2.hpp:59</div></div>
 </div><!-- fragment --> <h2><a class="anchor" id="autotoc_md7"></a>
 Hashing Files</h2>
-<p>Read and hash a file directly using <code>std::ifstream</code> (throws <code>std::runtime_error</code> on stream I/O errors or an unopened file): </p><div class="fragment"><div class="line">std::ifstream file(<span class="stringliteral">&quot;filename&quot;</span>, std::ios_base::in | std::ios_base::binary);</div>
+<p>Read and hash a file directly using <code>std::ifstream</code> (throws <code>std::runtime_error</code> on stream I/O errors, an unopened file, or a stream that is already at its end, for example because it was absorbed before): </p><div class="fragment"><div class="line">std::ifstream file(<span class="stringliteral">&quot;filename&quot;</span>, std::ios_base::in | std::ios_base::binary);</div>
 <div class="line">std::cout &lt;&lt; <a class="code hl_typedef" href="group__SHA2.html#ga22fdc9182b2f609a11e0eb906a374f02">digestpp::sha256</a>().absorb(file).hexdigest() &lt;&lt; std::endl;</div>
 </div><!-- fragment --> <h2><a class="anchor" id="autotoc_md8"></a>
 Output Options</h2>
@@ -155,7 +155,11 @@ Output to std::vector:</h3>
 Output to a raw buffer:</h3>
 <div class="fragment"><div class="line"><span class="keywordtype">unsigned</span> <span class="keywordtype">char</span> buf[32];</div>
 <div class="line"><a class="code hl_typedef" href="group__SHA3.html#gae4fe481989a72c06b7c13edb958849ae">digestpp::sha3</a>(256).absorb(<span class="stringliteral">&quot;data&quot;</span>).digest(buf, <span class="keyword">sizeof</span>(buf));</div>
-</div><!-- fragment --> <h3><a class="anchor" id="autotoc_md11"></a>
+<div class="line"> </div>
+<div class="line"><span class="comment">// For C arrays and std::array the size can be omitted</span></div>
+<div class="line"><a class="code hl_typedef" href="group__SHA3.html#gae4fe481989a72c06b7c13edb958849ae">digestpp::sha3</a>(256).absorb(<span class="stringliteral">&quot;data&quot;</span>).digest(buf);</div>
+</div><!-- fragment --><p> Both throw <code>std::runtime_error</code> if the buffer is too small for the digest. </p>
+<h3><a class="anchor" id="autotoc_md11"></a>
 Output to a stream:</h3>
 <div class="fragment"><div class="line">std::stringstream ss;</div>
 <div class="line"><a class="code hl_typedef" href="group__SHA3.html#gae4fe481989a72c06b7c13edb958849ae">digestpp::sha3</a>(256).absorb(<span class="stringliteral">&quot;data&quot;</span>).digest(std::ostream_iterator&lt;char&gt;(ss, <span class="stringliteral">&quot;&quot;</span>));</div>
@@ -181,15 +185,15 @@ Constant-Time Digest Comparison</h2>
 <div class="line"><span class="keywordtype">bool</span> ok = <a class="code hl_function" href="namespacedigestpp.html#accd9f45d98f46d5b2de95c2f57517e87">digestpp::constant_time_equal</a>(mac, expected_mac);</div>
 <div class="line">std::cout &lt;&lt; <span class="stringliteral">&quot;MAC is valid: &quot;</span> &lt;&lt; ok &lt;&lt; std::endl;</div>
 <div class="ttc" id="agroup__KMAC_html_ga6f9055e092dd623dc74cf4b0588cb437"><div class="ttname"><a href="group__KMAC.html#ga6f9055e092dd623dc74cf4b0588cb437">digestpp::kmac256</a></div><div class="ttdeci">hasher&lt; detail::kmac_provider&lt; 256, false &gt;, mixin::kmac_mixin &gt; kmac256</div><div class="ttdoc">KMAC256 in hash mode.</div><div class="ttdef"><b>Definition</b> kmac.hpp:125</div></div>
-<div class="ttc" id="anamespacedigestpp_html_accd9f45d98f46d5b2de95c2f57517e87"><div class="ttname"><a href="namespacedigestpp.html#accd9f45d98f46d5b2de95c2f57517e87">digestpp::constant_time_equal</a></div><div class="ttdeci">bool constant_time_equal(const T *a, const T *b, size_t len) noexcept</div><div class="ttdoc">Compare two byte buffers of equal length in constant time.</div><div class="ttdef"><b>Definition</b> hasher.hpp:443</div></div>
+<div class="ttc" id="anamespacedigestpp_html_accd9f45d98f46d5b2de95c2f57517e87"><div class="ttname"><a href="namespacedigestpp.html#accd9f45d98f46d5b2de95c2f57517e87">digestpp::constant_time_equal</a></div><div class="ttdeci">bool constant_time_equal(const T *a, const T *b, size_t len) noexcept</div><div class="ttdoc">Compare two byte buffers of equal length in constant time.</div><div class="ttdef"><b>Definition</b> hasher.hpp:490</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md16"></a>
 Hasher class</h1>
 <p>Hasher is the main class template implementing the public API for hashing.</p>
 <p>It has two template parameters:</p><ul>
-<li>HashProvider is a class implementing the algorithm via the traditional init/update/final interface. We provide our own implementations of hash functions listed in the next section, but using the traditional interface allows anyone to trivially implement the providers as wrappers around popular libraries, such as OpenSSL, Crypto++, or Botan.</li>
-<li>Mixin is a class template which can be used to inject additional functions into the public API of the hasher, for example for setting the customization string for cSHAKE, the salt for BLAKE, etc.</li>
+<li>HashProvider is a class implementing the algorithm via the traditional init/update/final interface. We provide our own implementations of hash functions listed in the next section, but using the traditional interface allows anyone to trivially implement the providers as wrappers around popular libraries, such as OpenSSL, Crypto++, or Botan. In addition to <code>init()</code>, <code>update()</code> and <code>final()</code>, a provider needs <code>hash_size()</code> (in bits), <code>clear()</code> and a <code>static const bool is_xof</code> member. Providers of extendable output functions have <code>squeeze()</code> instead of <code>final()</code> and <code>hash_size()</code>.</li>
+<li>Mixin is a class template which can be used to inject additional functions into the public API of the hasher, for example for setting the customization string for cSHAKE, the salt for BLAKE, etc. Set these parameters before calling <code>absorb()</code>: setting a parameter restarts the computation, so data absorbed earlier is dropped.</li>
 </ul>
-<div class="fragment"><div class="line"><span class="keyword">template</span>&lt;<span class="keyword">class</span> HashProv<span class="keywordtype">id</span>er, <span class="keyword">template</span> &lt;<span class="keyword">class</span>&gt; <span class="keyword">class </span>Mixin = detail::null_mixin&gt;</div>
+<div class="fragment"><div class="line"><span class="keyword">template</span>&lt;<span class="keyword">class</span> HashProv<span class="keywordtype">id</span>er, <span class="keyword">template</span> &lt;<span class="keyword">class</span>&gt; <span class="keyword">class </span>Mixin = mixin::null_mixin&gt;</div>
 <div class="line"><span class="keyword">class </span>hasher : <span class="keyword">public</span> Mixin&lt;HashProvider&gt;</div>
 <div class="line">{</div>
 <div class="line"><span class="keyword">public</span>:</div>
@@ -203,12 +207,21 @@ Hasher class</h1>
 <div class="line">    <span class="comment">// Constructor with hashsize parameter</span></div>
 <div class="line">    <span class="comment">// Used with hash functions which can produce hashes of different lengths with length specified at runtime.</span></div>
 <div class="line">    <span class="comment">// If the requested output size is not supported by the algorithm, std::runtime_error will be thrown.</span></div>
-<div class="line">    template&lt;typename H=HashProvider, typename std::enable_if&lt;!detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
-<div class="line">    hasher(<span class="keywordtype">size_t</span> hashsize);</div>
+<div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> H=HashProvider,</div>
+<div class="line">        <span class="keyword">typename</span> std::enable_if&lt;!detail::is_xof&lt;H&gt;::value &amp;&amp; std::is_constructible&lt;H, size_t&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
+<div class="line">    <span class="keyword">explicit</span> hasher(<span class="keywordtype">size_t</span> hashsize);</div>
+<div class="line"> </div>
+<div class="line">    <span class="comment">// All absorb() functions return a reference to the hasher, so that calls can be chained.</span></div>
+<div class="line">    <span class="comment">// In case HashProvider is an extendable output function, data can&#39;t be absorbed after squeezing:</span></div>
+<div class="line">    <span class="comment">// std::runtime_error will be thrown. Call reset() first to start a new computation.</span></div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// Absorbs bytes from a C-style pointer to a character buffer</span></div>
 <div class="line">    template&lt;typename T, typename std::enable_if&lt;detail::is_byte&lt;T&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
 <div class="line">    <span class="keyword">inline</span> hasher&amp; absorb(<span class="keyword">const</span> T* data, <span class="keywordtype">size_t</span> len);</div>
+<div class="line"> </div>
+<div class="line">    <span class="comment">// Absorbs bytes from std::array</span></div>
+<div class="line">    template&lt;typename T, size_t N, typename std::enable_if&lt;detail::is_byte&lt;T&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
+<div class="line">    <span class="keyword">inline</span> hasher&amp; absorb(<span class="keyword">const</span> std::array&lt;T, N&gt;&amp; arr);</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// Absorbs bytes from std::basic_string</span></div>
 <div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T,</div>
@@ -219,12 +232,16 @@ Hasher class</h1>
 <div class="line">    <span class="comment">// Absorbs bytes from std::string</span></div>
 <div class="line">    <span class="keyword">inline</span> hasher&amp; absorb(<span class="keyword">const</span> std::string&amp; str);</div>
 <div class="line"> </div>
-<div class="line">    <span class="comment">// Absorbs bytes from std::istream</span></div>
-<div class="line">    template&lt;typename T, typename std::enable_if&lt;detail::is_byte&lt;T&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;;</div>
+<div class="line">    <span class="comment">// Absorbs bytes from std::istream until its end</span></div>
+<div class="line">    <span class="comment">// If a stream error occurs, or if the stream is already at its end, std::runtime_error will be thrown.</span></div>
+<div class="line">    <span class="comment">// An empty stream which was not read before is accepted.</span></div>
+<div class="line">    template&lt;typename T, typename std::enable_if&lt;detail::is_byte&lt;T&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
 <div class="line">    <span class="keyword">inline</span> hasher&amp; absorb(std::basic_istream&lt;T&gt;&amp; istr);</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// Absorbs bytes from an iterator sequence</span></div>
-<div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> IT&gt;</div>
+<div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> IT,</div>
+<div class="line">        <span class="keyword">typename</span> std::enable_if&lt;detail::is_byte&lt;</div>
+<div class="line">            <span class="keyword">typename</span> std::remove_cv&lt;typename std::iterator_traits&lt;IT&gt;::value_type&gt;::type&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
 <div class="line">    <span class="keyword">inline</span> hasher&amp; absorb(IT begin, IT end);</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// In case HashProvider is an extendable output function, squeeze &lt;len&gt; bytes from absorbed data</span></div>
@@ -232,6 +249,16 @@ Hasher class</h1>
 <div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> H=HashProvider,</div>
 <div class="line">        <span class="keyword">typename</span> std::enable_if&lt;detail::is_byte&lt;T&gt;::value &amp;&amp; detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
 <div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> squeeze(T* buf, <span class="keywordtype">size_t</span> len);</div>
+<div class="line"> </div>
+<div class="line">    <span class="comment">// Same as above, but fill a whole C array.</span></div>
+<div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T, <span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> H=HashProvider,</div>
+<div class="line">        <span class="keyword">typename</span> std::enable_if&lt;detail::is_byte&lt;T&gt;::value &amp;&amp; detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
+<div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> squeeze(T(&amp;arr)[N]);</div>
+<div class="line"> </div>
+<div class="line">    <span class="comment">// Same as above, but fill a whole std::array.</span></div>
+<div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T, <span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> H=HashProvider,</div>
+<div class="line">        <span class="keyword">typename</span> std::enable_if&lt;detail::is_byte&lt;T&gt;::value &amp;&amp; detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
+<div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> squeeze(std::array&lt;T, N&gt;&amp; arr);</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// In case HashProvider is an extendable output function, squeeze &lt;len&gt; bytes from absorbed data</span></div>
 <div class="line">    <span class="comment">// and write them to the output iterator.</span></div>
@@ -245,12 +272,25 @@ Hasher class</h1>
 <div class="line">    <span class="keyword">inline</span> std::string hexsqueeze(<span class="keywordtype">size_t</span> len);</div>
 <div class="line"> </div>
 <div class="line">    <span class="comment">// In case HashProvider is a hash function, output binary digest to a user-provided preallocated buffer.</span></div>
+<div class="line">    <span class="comment">// If the buffer is too small for the digest, std::runtime_error will be thrown.</span></div>
 <div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T, <span class="keyword">typename</span> H=HashProvider,</div>
 <div class="line">        <span class="keyword">typename</span> std::enable_if&lt;detail::is_byte&lt;T&gt;::value &amp;&amp; !detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
 <div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> digest(T* buf, <span class="keywordtype">size_t</span> len) <span class="keyword">const</span>;</div>
 <div class="line"> </div>
+<div class="line">    <span class="comment">// Same as above, but output to a C array. The size is taken from the array type.</span></div>
+<div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T, <span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> H=HashProvider,</div>
+<div class="line">        <span class="keyword">typename</span> std::enable_if&lt;detail::is_byte&lt;T&gt;::value &amp;&amp; !detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
+<div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> digest(T(&amp;arr)[N]) <span class="keyword">const</span>;</div>
+<div class="line"> </div>
+<div class="line">    <span class="comment">// Same as above, but output to std::array.</span></div>
+<div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T, <span class="keywordtype">size_t</span> N, <span class="keyword">typename</span> H=HashProvider,</div>
+<div class="line">        <span class="keyword">typename</span> std::enable_if&lt;detail::is_byte&lt;T&gt;::value &amp;&amp; !detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
+<div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> digest(std::array&lt;T, N&gt;&amp; arr) <span class="keyword">const</span>;</div>
+<div class="line"> </div>
 <div class="line">    <span class="comment">// In case HashProvider is a hash function, generate binary digest from absorbed data</span></div>
 <div class="line">    <span class="comment">// and write it to an output iterator.</span></div>
+<div class="line">    <span class="comment">// No bounds checking is possible here, so there must be enough space for the whole digest.</span></div>
+<div class="line">    <span class="comment">// Prefer the functions above for raw buffers.</span></div>
 <div class="line">    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> OI, <span class="keyword">typename</span> H=HashProvider,</div>
 <div class="line">        <span class="keyword">typename</span> std::enable_if&lt;!detail::is_xof&lt;H&gt;::value&gt;::type* = <span class="keyword">nullptr</span>&gt;</div>
 <div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> digest(OI it) <span class="keyword">const</span>;</div>
@@ -263,9 +303,9 @@ Hasher class</h1>
 <div class="line">    <span class="comment">// If resetParameters is true, all customization parameters such as salt will also be cleared.</span></div>
 <div class="line">    <span class="keyword">inline</span> <span class="keywordtype">void</span> reset(<span class="keywordtype">bool</span> resetParameters = <span class="keyword">false</span>);</div>
 <div class="line">};</div>
-</div><!-- fragment --><p>Individual hash algorithms are defined by typedefs, e.g. </p><div class="fragment"><div class="line"><span class="keyword">typedef</span> hasher&lt;detail::sha3_provider&gt; sha3;</div>
+</div><!-- fragment --><p>Individual hash algorithms are defined by typedefs, e.g. </p><div class="fragment"><div class="line"><span class="keyword">typedef</span> hasher&lt;detail::sha3_provider&lt;&gt;&gt; sha3;</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> hasher&lt;detail::blake_provider, detail::blake_mixin&gt; blake;</div>
+<div class="line"><span class="keyword">typedef</span> hasher&lt;detail::blake_provider&lt;&gt;, mixin::blake_mixin&gt; blake;</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// ...</span></div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md17"></a>
@@ -399,7 +439,7 @@ Design rationale in questions and answers</h1>
 <p>Q: For hash functions with variable output size, why do you provide two options: with output size as a template parameter, e.g. <code><a class="el" href="group__SHA3.html#ga16ef082e30e81c74dd5fac21d3735038" title="SHA-3 hash function (static-size version)">digestpp::static_size::sha3</a>&lt;256&gt;()</code>, and with output size specified at runtime, e.g. <code><a class="el" href="group__SHA3.html#gae4fe481989a72c06b7c13edb958849ae" title="SHA-3 hash function.">digestpp::sha3(256)</a></code>?</p>
 <p>A: In some usage scenarios, the required digest size is not known at compile time. One simple example is the Argon2 password hashing algorithm, which requires us to hash its state using BLAKE2b with a dynamically calculated digest size. We can't just use the largest digest size and truncate the result because most hash functions (unlike XOFs) produce completely different digests depending on the requested output size.</p>
 <p>Q: Why does <code>hasher</code> not support hashing non-byte types?</p>
-<p>A: Cryptographic hash functions are always defined for a sequence of bytes. We support only those data types that can be unambiguously converted to bytes (sequences of <code>char</code>, <code>signed char</code>, or <code>unsigned char</code>). Other data types should be converted to a sequence of bytes in a non-ambiguous way before they can be hashed (e.g., wide strings could be encoded using UTF-8 or another encoding), which is beyond the scope of the library.</p>
+<p>A: Cryptographic hash functions are always defined for a sequence of bytes. We support only those data types that can be unambiguously converted to bytes (sequences of <code>char</code>, <code>signed char</code>, <code>unsigned char</code>, or <code>std::byte</code> in C++17 and later). Other data types should be converted to a sequence of bytes in a non-ambiguous way before they can be hashed (e.g., wide strings could be encoded using UTF-8 or another encoding), which is beyond the scope of the library.</p>
 <p>Q: Since the output size has to be provided to the constructor, why are there separate typedefs for <code>sha256</code> and <code>sha512</code> instead of one hasher with an output size parameter: <code>sha2(256)</code> / <code>sha2(512)</code>?</p>
 <p>A: The SHA-2 family of hash functions is special because SHA-512 can produce an output of any size up to 512 bits (SHA-512/t); e.g., <code>sha512(256)</code> will calculate SHA-512/256. The resulting hash is different from SHA-256 but has the same length. Thus SHA-512 is an independent hash function supporting variable output sizes. On the other hand, the 32-bit version of SHA-2 is only defined for 224-bit and 256-bit outputs, and they are widely known as SHA-224 and SHA-256. We decided to use different typedefs for SHA-224 and SHA-256 because requiring users to use <code>sha256(224)</code> for getting SHA-224 digests would be confusing. Internally all SHA-2 functions are implemented using one template class.</p>
 <p>Q: Why are there separate typedefs for <code>skein256</code>, <code>skein512</code> and <code>skein1024</code> instead of one hasher with an output size parameter: <code>skein(256)</code> / <code>skein(512)</code> / <code>skein(1024)</code>?</p>
@@ -412,6 +452,7 @@ Known limitations</h1>
 <li>Included providers are written in standard C++ and may be slower than SIMD optimized implementations.</li>
 <li>Only complete bytes are supported for input and output.</li>
 <li>Five table-based algorithms (ECHO, Grøstl, Kupyna, Whirlpool, and Streebog) use lookup tables by default and are not constant time unless compiled with <code>-DDIGESTPP_CONSTANT_TIME=1</code>. All other 18 algorithms are constant time by default; with <code>-DDIGESTPP_CONSTANT_TIME=1</code>, all 23 algorithms are constant time.</li>
+<li>BLAKE2bp, BLAKE2sp, BLAKE3 and ParallelHash use several threads for large inputs if the program is compiled with OpenMP support (for example <code>-fopenmp</code>). OpenMP starts one thread per CPU core by default, which is slow if other programs keep the cores busy; limit the number of threads with the <code>OMP_NUM_THREADS</code> environment variable in that case.</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md22"></a>
 Thread Safety</h1>

@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['e_0',['e',['../namespacedigestpp_1_1detail_1_1streebog__functions.html#a5cae3fc60ed611c1dd3c6f4b2fc1fc28',1,'digestpp::detail::streebog_functions']]],
+  ['e_0',['e',['../namespacedigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1streebog__functions.html#a124d52f64f46829df98af9c7b42c7486',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::streebog_functions']]],
   ['echo_1',['ECHO',['../group__ECHO.html',1,'']]],
   ['echo_2',['echo',['../group__ECHO.html#ga212ba60b227ed1ad397d4bc77f41ff40',1,'digestpp::echo'],['../group__ECHO.html#ga1277a6e04e9837b3aac773d634b32c6f',1,'digestpp::static_size::echo']]],
   ['echo_2ehpp_3',['echo.hpp',['../echo_8hpp.html',1,'']]],
@@ -8,7 +8,7 @@ var searchData=
   ['echo_5fconstants_2ehpp_5',['echo_constants.hpp',['../echo__constants_8hpp.html',1,'']]],
   ['echo_5fmixin_6',['echo_mixin',['../classdigestpp_1_1mixin_1_1echo__mixin.html',1,'digestpp::mixin']]],
   ['echo_5fmixin_2ehpp_7',['echo_mixin.hpp',['../echo__mixin_8hpp.html',1,'']]],
-  ['echo_5fprovider_8',['echo_provider',['../classdigestpp_1_1detail_1_1echo__provider.html',1,'digestpp::detail::echo_provider&lt; HS &gt;'],['../classdigestpp_1_1detail_1_1echo__provider.html#ade7c06fb7731df3626ad50454f641e5d',1,'digestpp::detail::echo_provider::echo_provider(size_t hashsize)'],['../classdigestpp_1_1detail_1_1echo__provider.html#ad6390025a5057c61843f3a7012465b5b',1,'digestpp::detail::echo_provider::echo_provider()']]],
+  ['echo_5fprovider_8',['echo_provider',['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1echo__provider.html',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::echo_provider&lt; HS &gt;'],['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1echo__provider.html',1,'digestpp::detail::echo_provider&lt; HS &gt;'],['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1echo__provider.html#ab88e44848ae71696b8ebfeabc26c5781',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::echo_provider::echo_provider(size_t hashsize)'],['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1echo__provider.html#a120ca3c35c75573bffecdd0483e92525',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::echo_provider::echo_provider()']]],
   ['echo_5fprovider_2ehpp_9',['echo_provider.hpp',['../echo__provider_8hpp.html',1,'']]],
   ['esch_10',['Esch',['../group__Esch.html',1,'']]],
   ['esch_11',['esch',['../group__Esch.html#ga8b0e7e41f6b0f2bd4ad501a829acb420',1,'digestpp::esch'],['../group__Esch.html#gab5497c15f1a55623766e64ed8f3cea36',1,'digestpp::static_size::esch']]],

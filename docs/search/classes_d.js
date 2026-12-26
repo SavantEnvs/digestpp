@@ -20,6 +20,6 @@ var searchData=
   ['skein_5fprovider_17',['skein_provider',['../classdigestpp_1_1detail_1_1skein__provider.html',1,'digestpp::detail']]],
   ['sm3_5fprovider_18',['sm3_provider',['../classdigestpp_1_1detail_1_1sm3__provider.html',1,'digestpp::detail']]],
   ['stream_5fwidth_5ffixer_19',['stream_width_fixer',['../structdigestpp_1_1detail_1_1stream__width__fixer.html',1,'digestpp::detail']]],
-  ['streebog_5fconstants_20',['streebog_constants',['../structdigestpp_1_1detail_1_1streebog__constants.html',1,'digestpp::detail']]],
-  ['streebog_5fprovider_21',['streebog_provider',['../classdigestpp_1_1detail_1_1streebog__provider.html',1,'digestpp::detail']]]
+  ['streebog_5fconstants_20',['streebog_constants',['../structdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1streebog__constants.html',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::streebog_constants&lt; V &gt;'],['../structdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1streebog__constants.html',1,'digestpp::detail::streebog_constants&lt; V &gt;']]],
+  ['streebog_5fprovider_21',['streebog_provider',['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1streebog__provider.html',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::streebog_provider&lt; HS &gt;'],['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1streebog__provider.html',1,'digestpp::detail::streebog_provider&lt; HS &gt;']]]
 ];

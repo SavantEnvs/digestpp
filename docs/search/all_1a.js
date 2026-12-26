@@ -5,13 +5,13 @@ var searchData=
   ['_7eblake2p_5fprovider_2',['~blake2p_provider',['../classdigestpp_1_1detail_1_1blake2p__provider.html#a3e50784f2deb019533023028f62a9fad',1,'digestpp::detail::blake2p_provider']]],
   ['_7eblake3_5fprovider_3',['~blake3_provider',['../classdigestpp_1_1detail_1_1blake3__provider.html#a713a405e574b31565f1b16a1be689b2b',1,'digestpp::detail::blake3_provider']]],
   ['_7eblake_5fprovider_4',['~blake_provider',['../classdigestpp_1_1detail_1_1blake__provider.html#a818780c1293b01532970f115c03f1496',1,'digestpp::detail::blake_provider']]],
-  ['_7eecho_5fprovider_5',['~echo_provider',['../classdigestpp_1_1detail_1_1echo__provider.html#a6781159c996042944b74b197c31d9f80',1,'digestpp::detail::echo_provider']]],
+  ['_7eecho_5fprovider_5',['~echo_provider',['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1echo__provider.html#a850b1193cca9b099b19f43a8b12b16ad',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::echo_provider']]],
   ['_7eesch_5fprovider_6',['~esch_provider',['../classdigestpp_1_1detail_1_1esch__provider.html#afd99cfe5217b407b81d6cf86a6a1fad2',1,'digestpp::detail::esch_provider']]],
-  ['_7egroestl_5fprovider_7',['~groestl_provider',['../classdigestpp_1_1detail_1_1groestl__provider.html#ac647a2bee0d391a39d13decec869c03c',1,'digestpp::detail::groestl_provider']]],
+  ['_7egroestl_5fprovider_7',['~groestl_provider',['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1groestl__provider.html#a843141643de1877c5d32ff2970bb2b2d',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::groestl_provider']]],
   ['_7ejh_5fprovider_8',['~jh_provider',['../classdigestpp_1_1detail_1_1jh__provider.html#ad23566fb9a861c310aad30dee0ae5690',1,'digestpp::detail::jh_provider']]],
   ['_7ek12m14_5fprovider_9',['~k12m14_provider',['../classdigestpp_1_1detail_1_1k12m14__provider.html#a97ee8c3be3690f92fb9a0271de4958af',1,'digestpp::detail::k12m14_provider']]],
   ['_7ekmac_5fprovider_10',['~kmac_provider',['../classdigestpp_1_1detail_1_1kmac__provider.html#a8b54d123c8cadb395bc143fdc446b6cc',1,'digestpp::detail::kmac_provider']]],
-  ['_7ekupyna_5fprovider_11',['~kupyna_provider',['../classdigestpp_1_1detail_1_1kupyna__provider.html#aa71cb9ffdfc2d4bf9c506f628e792c09',1,'digestpp::detail::kupyna_provider']]],
+  ['_7ekupyna_5fprovider_11',['~kupyna_provider',['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1kupyna__provider.html#a80b185cac7b82dc33086164d75bfa88c',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::kupyna_provider']]],
   ['_7elsh_5fprovider_12',['~lsh_provider',['../classdigestpp_1_1detail_1_1lsh__provider.html#a674209d9ec92e0a7d287f38bd6ffddb5',1,'digestpp::detail::lsh_provider']]],
   ['_7emd5_5fprovider_13',['~md5_provider',['../classdigestpp_1_1detail_1_1md5__provider.html#abd14affc60b49c9eb30a81ea35317702',1,'digestpp::detail::md5_provider']]],
   ['_7eparallelhash_5fprovider_14',['~parallelhash_provider',['../classdigestpp_1_1detail_1_1parallelhash__provider.html#a887e0ab2399e64527860d1bce8beb031',1,'digestpp::detail::parallelhash_provider']]],
@@ -22,6 +22,6 @@ var searchData=
   ['_7eshake_5fprovider_19',['~shake_provider',['../classdigestpp_1_1detail_1_1shake__provider.html#ac1b6f15ef48ac35fb0c6c5b0e9778486',1,'digestpp::detail::shake_provider']]],
   ['_7eskein_5fprovider_20',['~skein_provider',['../classdigestpp_1_1detail_1_1skein__provider.html#ad1c925686c97fa149404813d8634ff6a',1,'digestpp::detail::skein_provider']]],
   ['_7esm3_5fprovider_21',['~sm3_provider',['../classdigestpp_1_1detail_1_1sm3__provider.html#ab93dffce8bf0085a4b73680c139c4f91',1,'digestpp::detail::sm3_provider']]],
-  ['_7estreebog_5fprovider_22',['~streebog_provider',['../classdigestpp_1_1detail_1_1streebog__provider.html#ae83a5aa25cbe56da7104f07c7d357407',1,'digestpp::detail::streebog_provider']]],
-  ['_7ewhirlpool_5fprovider_23',['~whirlpool_provider',['../classdigestpp_1_1detail_1_1whirlpool__provider.html#ae04a711eee14044cb245cf4430c411d3',1,'digestpp::detail::whirlpool_provider']]]
+  ['_7estreebog_5fprovider_22',['~streebog_provider',['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1streebog__provider.html#abbe75708c5c3ffb19a25ea19cee3fcfc',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::streebog_provider']]],
+  ['_7ewhirlpool_5fprovider_23',['~whirlpool_provider',['../classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1whirlpool__provider.html#a34bdd2bedb8db0bbdc1d5310c2d43526',1,'digestpp::detail::DIGESTPP_CT_NAMESPACE::whirlpool_provider']]]
 ];

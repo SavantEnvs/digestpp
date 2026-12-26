@@ -358,102 +358,99 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span><span class="keyword">private</span>:</div>
 <div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> transform(<span class="keyword">const</span> <span class="keywordtype">unsigned</span> <span class="keywordtype">char</span>* data, <span class="keywordtype">size_t</span> num_blks)</div>
 <div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    {</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> blk = 0; blk &lt; num_blks; blk++)</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        {</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>            T M[16];</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; 16; i++)</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>                M[i] = <a class="code hl_function" href="namespacedigestpp_1_1detail.html#ac44007f966a7f7e17e4eb0cefe5b7c27">load_be&lt;T&gt;</a>(data + (blk * 16 + i) * <span class="keyword">sizeof</span>(T));</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>            <span class="keyword">const</span> <span class="keywordtype">int</span> rounds = N == 512 ? 80 : 64;</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>            T W[rounds];</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 0; t &lt;= 15; t++)</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>                W[t] = M[t];</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 16; t &lt; rounds; t++)</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>                W[t] = <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#acb825cb2b6e54c2617ca6378ff475bc0">sha2_functions::sigma1</a>(W[t - 2]) + W[t - 7] + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#af1f2df8b36c7075a6fe2258664c14276">sha2_functions::sigma0</a>(W[t - 15]) + W[t - 16];</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>            T a = H[0];</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>            T b = H[1];</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>            T c = H[2];</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>            T d = H[3];</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            T e = H[4];</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>            T f = H[5];</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>            T g = H[6];</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>            T h = H[7];</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span> </div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 0; t &lt; rounds; t++)</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>            {</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>                T T1 = h + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#aebb9d77d2eb4c019fcfad1d5ca35256a">sha2_functions::sum1</a>(e) + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#a32fee974c3754fdd9f787a59dad9f014">sha2_functions::Ch</a>(e, f, g) + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#a09b9c6a71766e032affe98321a21b8da">sha2_functions::getK&lt;T&gt;</a>(t) + W[t];</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>                T T2 = <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#abdd1d96fb351b8b29b0d899a9eef168e">sha2_functions::sum0</a>(a) + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#a698c76a3eb0c2e501f752e878289dc64">sha2_functions::Maj</a>(a, b, c);</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>                h = g;</div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>                g = f;</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>                f = e;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>                e = d + T1;</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>                d = c;</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>                c = b;</div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>                b = a;</div>
-<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>                a = T1 + T2;</div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span> </div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>            }</div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>            H[0] += a;</div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>            H[1] += b;</div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>            H[2] += c;</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>            H[3] += d;</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>            H[4] += e;</div>
-<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>            H[5] += f;</div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>            H[6] += g;</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>            H[7] += h;</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>        }</div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span> </div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    }</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span> </div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keyword">constexpr</span> <span class="keyword">static</span> <span class="keywordtype">size_t</span> N = <span class="keyword">sizeof</span>(T) == 8 ? 512 : 256;</div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    std::array&lt;T, 8&gt; H;</div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    std::array&lt;<span class="keywordtype">unsigned</span> char, N / 4&gt; m;</div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>    <span class="keywordtype">size_t</span> pos;</div>
-<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>    uint64_t total;</div>
-<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>    <span class="keywordtype">size_t</span> hs;</div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>};</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>        <span class="keyword">const</span> <span class="keywordtype">int</span> rounds = N == 512 ? 80 : 64;</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>        T W[rounds];</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>        <a class="code hl_struct" href="structdigestpp_1_1detail_1_1scoped__zero.html">scoped_zero</a> guard(W, <span class="keyword">sizeof</span>(W));</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>        <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> blk = 0; blk &lt; num_blks; blk++)</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>        {</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 0; t &lt;= 15; t++)</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>                W[t] = <a class="code hl_function" href="namespacedigestpp_1_1detail.html#ac44007f966a7f7e17e4eb0cefe5b7c27">load_be&lt;T&gt;</a>(data + (blk * 16 + t) * <span class="keyword">sizeof</span>(T));</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 16; t &lt; rounds; t++)</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>                W[t] = <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#acb825cb2b6e54c2617ca6378ff475bc0">sha2_functions::sigma1</a>(W[t - 2]) + W[t - 7] + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#af1f2df8b36c7075a6fe2258664c14276">sha2_functions::sigma0</a>(W[t - 15]) + W[t - 16];</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span> </div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>            T a = H[0];</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>            T b = H[1];</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>            T c = H[2];</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>            T d = H[3];</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>            T e = H[4];</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>            T f = H[5];</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>            T g = H[6];</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            T h = H[7];</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span> </div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>            <span class="keywordflow">for</span> (<span class="keywordtype">int</span> t = 0; t &lt; rounds; t++)</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>            {</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>                T T1 = h + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#aebb9d77d2eb4c019fcfad1d5ca35256a">sha2_functions::sum1</a>(e) + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#a32fee974c3754fdd9f787a59dad9f014">sha2_functions::Ch</a>(e, f, g) + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#a09b9c6a71766e032affe98321a21b8da">sha2_functions::getK&lt;T&gt;</a>(t) + W[t];</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>                T T2 = <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#abdd1d96fb351b8b29b0d899a9eef168e">sha2_functions::sum0</a>(a) + <a class="code hl_function" href="namespacedigestpp_1_1detail_1_1sha2__functions.html#a698c76a3eb0c2e501f752e878289dc64">sha2_functions::Maj</a>(a, b, c);</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>                h = g;</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>                g = f;</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>                f = e;</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>                e = d + T1;</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>                d = c;</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>                c = b;</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>                b = a;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>                a = T1 + T2;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span> </div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>            }</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>            H[0] += a;</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>            H[1] += b;</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>            H[2] += c;</div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>            H[3] += d;</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>            H[4] += e;</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>            H[5] += f;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>            H[6] += g;</div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>            H[7] += h;</div>
+<div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span>        }</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span> </div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>    }</div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span> </div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>    <span class="keyword">constexpr</span> <span class="keyword">static</span> <span class="keywordtype">size_t</span> N = <span class="keyword">sizeof</span>(T) == 8 ? 512 : 256;</div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>    std::array&lt;T, 8&gt; H;</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>    std::array&lt;<span class="keywordtype">unsigned</span> char, N / 4&gt; m;</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>    <span class="keywordtype">size_t</span> pos;</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>    uint64_t total;</div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>    <span class="keywordtype">size_t</span> hs;</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>};</div>
 </div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span> </div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span><span class="keyword">template</span>&lt;&gt;</div>
-<div class="foldopen" id="foldopen00283" data-start="{" data-end="}">
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno"><a class="line" href="classdigestpp_1_1detail_1_1sha2__provider.html#a74196246f8f40407d5e6358d49f4f80a">  283</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classdigestpp_1_1detail_1_1sha2__provider.html#a29744bde794e84daa9c24480312bcb8b">sha2_provider&lt;uint32_t, 224&gt;::init</a>() noexcept</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>{</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    pos = 0;</div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    total = 0;</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    H[0] = 0xc1059ed8;</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    H[1] = 0x367cd507;</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    H[2] = 0x3070dd17;</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    H[3] = 0xf70e5939;</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    H[4] = 0xffc00b31;</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>    H[5] = 0x68581511;</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>    H[6] = 0x64f98fa7;</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>    H[7] = 0xbefa4fa4;</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>}</div>
+<div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span> </div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span><span class="keyword">template</span>&lt;&gt;</div>
+<div class="foldopen" id="foldopen00280" data-start="{" data-end="}">
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno"><a class="line" href="classdigestpp_1_1detail_1_1sha2__provider.html#a74196246f8f40407d5e6358d49f4f80a">  280</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classdigestpp_1_1detail_1_1sha2__provider.html#a29744bde794e84daa9c24480312bcb8b">sha2_provider&lt;uint32_t, 224&gt;::init</a>() noexcept</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>{</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>    pos = 0;</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>    total = 0;</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>    H[0] = 0xc1059ed8;</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>    H[1] = 0x367cd507;</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>    H[2] = 0x3070dd17;</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    H[3] = 0xf70e5939;</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>    H[4] = 0xffc00b31;</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    H[5] = 0x68581511;</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    H[6] = 0x64f98fa7;</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>    H[7] = 0xbefa4fa4;</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>}</div>
 </div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span> </div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span><span class="keyword">template</span>&lt;&gt;</div>
-<div class="foldopen" id="foldopen00298" data-start="{" data-end="}">
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno"><a class="line" href="classdigestpp_1_1detail_1_1sha2__provider.html#ae7a4b163583bbd9975ed4ba3cfa4f529">  298</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classdigestpp_1_1detail_1_1sha2__provider.html#a29744bde794e84daa9c24480312bcb8b">sha2_provider&lt;uint32_t, 256&gt;::init</a>() noexcept</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>{</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    pos = 0;</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    total = 0;</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    H[0] = 0x6a09e667;</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    H[1] = 0xbb67ae85;</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    H[2] = 0x3c6ef372;</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    H[3] = 0xa54ff53a;</div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    H[4] = 0x510e527f;</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    H[5] = 0x9b05688c;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>    H[6] = 0x1f83d9ab;</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>    H[7] = 0x5be0cd19;</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>}</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span> </div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span><span class="keyword">template</span>&lt;&gt;</div>
+<div class="foldopen" id="foldopen00295" data-start="{" data-end="}">
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno"><a class="line" href="classdigestpp_1_1detail_1_1sha2__provider.html#ae7a4b163583bbd9975ed4ba3cfa4f529">  295</a></span><span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classdigestpp_1_1detail_1_1sha2__provider.html#a29744bde794e84daa9c24480312bcb8b">sha2_provider&lt;uint32_t, 256&gt;::init</a>() noexcept</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>{</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    pos = 0;</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>    total = 0;</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    H[0] = 0x6a09e667;</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>    H[1] = 0xbb67ae85;</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>    H[2] = 0x3c6ef372;</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>    H[3] = 0xa54ff53a;</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>    H[4] = 0x510e527f;</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    H[5] = 0x9b05688c;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>    H[6] = 0x1f83d9ab;</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    H[7] = 0x5be0cd19;</div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>}</div>
 </div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span> </div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>} <span class="comment">// namespace detail</span></div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span> </div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>} <span class="comment">// namespace digestpp</span></div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span> </div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>} <span class="comment">// namespace detail</span></div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span> </div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>} <span class="comment">// namespace digestpp</span></div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span> </div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aabsorb__data_8hpp_html"><div class="ttname"><a href="absorb__data_8hpp.html">absorb_data.hpp</a></div></div>
 <div class="ttc" id="aclassdigestpp_1_1detail_1_1sha2__provider_html"><div class="ttname"><a href="classdigestpp_1_1detail_1_1sha2__provider.html">digestpp::detail::sha2_provider</a></div><div class="ttdef"><b>Definition</b> sha2_provider.hpp:95</div></div>
 <div class="ttc" id="aclassdigestpp_1_1detail_1_1sha2__provider_html_a091cffc97a8eae6f672cc0e4842039e5"><div class="ttname"><a href="classdigestpp_1_1detail_1_1sha2__provider.html#a091cffc97a8eae6f672cc0e4842039e5">digestpp::detail::sha2_provider::clear</a></div><div class="ttdeci">void clear()</div><div class="ttdef"><b>Definition</b> sha2_provider.hpp:215</div></div>
@@ -471,17 +468,18 @@ $(function(){ initResizable(false); });
 <div class="ttc" id="anamespacedigestpp_1_1detail_1_1sha2__functions_html_acb825cb2b6e54c2617ca6378ff475bc0"><div class="ttname"><a href="namespacedigestpp_1_1detail_1_1sha2__functions.html#acb825cb2b6e54c2617ca6378ff475bc0">digestpp::detail::sha2_functions::sigma1</a></div><div class="ttdeci">static uint64_t sigma1(uint64_t x)</div><div class="ttdef"><b>Definition</b> sha2_provider.hpp:65</div></div>
 <div class="ttc" id="anamespacedigestpp_1_1detail_1_1sha2__functions_html_aebb9d77d2eb4c019fcfad1d5ca35256a"><div class="ttname"><a href="namespacedigestpp_1_1detail_1_1sha2__functions.html#aebb9d77d2eb4c019fcfad1d5ca35256a">digestpp::detail::sha2_functions::sum1</a></div><div class="ttdeci">static uint64_t sum1(uint64_t x)</div><div class="ttdef"><b>Definition</b> sha2_provider.hpp:55</div></div>
 <div class="ttc" id="anamespacedigestpp_1_1detail_1_1sha2__functions_html_af1f2df8b36c7075a6fe2258664c14276"><div class="ttname"><a href="namespacedigestpp_1_1detail_1_1sha2__functions.html#af1f2df8b36c7075a6fe2258664c14276">digestpp::detail::sha2_functions::sigma0</a></div><div class="ttdeci">static uint64_t sigma0(uint64_t x)</div><div class="ttdef"><b>Definition</b> sha2_provider.hpp:60</div></div>
-<div class="ttc" id="anamespacedigestpp_1_1detail_html_a0c07fbe81a54efccc9a70d731948ceb1"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#a0c07fbe81a54efccc9a70d731948ceb1">digestpp::detail::rotate_right</a></div><div class="ttdeci">uint32_t rotate_right(uint32_t x, unsigned n)</div><div class="ttdef"><b>Definition</b> functions.hpp:289</div></div>
+<div class="ttc" id="anamespacedigestpp_1_1detail_html_a0c07fbe81a54efccc9a70d731948ceb1"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#a0c07fbe81a54efccc9a70d731948ceb1">digestpp::detail::rotate_right</a></div><div class="ttdeci">uint32_t rotate_right(uint32_t x, unsigned n)</div><div class="ttdef"><b>Definition</b> functions.hpp:280</div></div>
 <div class="ttc" id="anamespacedigestpp_1_1detail_html_a2150c1691b90caa41d39477002c363bb"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#a2150c1691b90caa41d39477002c363bb">digestpp::detail::validate_hash_size</a></div><div class="ttdeci">void validate_hash_size(size_t hs, std::initializer_list&lt; size_t &gt; set)</div><div class="ttdef"><b>Definition</b> validate_hash_size.hpp:19</div></div>
-<div class="ttc" id="anamespacedigestpp_1_1detail_html_a2809374d8bd8a5ec8506f6f603c89878"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#a2809374d8bd8a5ec8506f6f603c89878">digestpp::detail::store_be</a></div><div class="ttdeci">DIGESTPP_ALWAYS_INLINE void store_be(unsigned char *dst, T val)</div><div class="ttdef"><b>Definition</b> functions.hpp:185</div></div>
+<div class="ttc" id="anamespacedigestpp_1_1detail_html_a2809374d8bd8a5ec8506f6f603c89878"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#a2809374d8bd8a5ec8506f6f603c89878">digestpp::detail::store_be</a></div><div class="ttdeci">DIGESTPP_ALWAYS_INLINE void store_be(unsigned char *dst, T val)</div><div class="ttdef"><b>Definition</b> functions.hpp:176</div></div>
 <div class="ttc" id="anamespacedigestpp_1_1detail_html_a81b1c45f8a30083a7ee2e0c8106bd24ca0800fc577294c34e0b28ad2839435945"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#a81b1c45f8a30083a7ee2e0c8106bd24ca0800fc577294c34e0b28ad2839435945">digestpp::detail::ascon_type::hash</a></div><div class="ttdeci">@ hash</div></div>
-<div class="ttc" id="anamespacedigestpp_1_1detail_html_ac44007f966a7f7e17e4eb0cefe5b7c27"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#ac44007f966a7f7e17e4eb0cefe5b7c27">digestpp::detail::load_be</a></div><div class="ttdeci">DIGESTPP_ALWAYS_INLINE T load_be(const unsigned char *src)</div><div class="ttdef"><b>Definition</b> functions.hpp:164</div></div>
-<div class="ttc" id="anamespacedigestpp_1_1detail_html_ad8488e9d80053587ba18105e5f4cde02"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#ad8488e9d80053587ba18105e5f4cde02">digestpp::detail::zero_memory</a></div><div class="ttdeci">void zero_memory(void *v, size_t n)</div><div class="ttdef"><b>Definition</b> functions.hpp:317</div></div>
+<div class="ttc" id="anamespacedigestpp_1_1detail_html_ac44007f966a7f7e17e4eb0cefe5b7c27"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#ac44007f966a7f7e17e4eb0cefe5b7c27">digestpp::detail::load_be</a></div><div class="ttdeci">DIGESTPP_ALWAYS_INLINE T load_be(const unsigned char *src)</div><div class="ttdef"><b>Definition</b> functions.hpp:155</div></div>
+<div class="ttc" id="anamespacedigestpp_1_1detail_html_ad8488e9d80053587ba18105e5f4cde02"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#ad8488e9d80053587ba18105e5f4cde02">digestpp::detail::zero_memory</a></div><div class="ttdeci">void zero_memory(void *v, size_t n)</div><div class="ttdef"><b>Definition</b> functions.hpp:308</div></div>
 <div class="ttc" id="anamespacedigestpp_1_1detail_html_af3b82c44c556a2b83f594cec77069bc3"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#af3b82c44c556a2b83f594cec77069bc3">digestpp::detail::absorb_bytes</a></div><div class="ttdeci">void absorb_bytes(const unsigned char *data, size_t len, size_t bs, size_t bschk, unsigned char *m, size_t &amp;pos, T &amp;total, TF transform)</div><div class="ttdef"><b>Definition</b> absorb_data.hpp:19</div></div>
-<div class="ttc" id="anamespacedigestpp_1_1detail_html_afa8a16db71634b629de77af313d0a601"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#afa8a16db71634b629de77af313d0a601">digestpp::detail::store_be_bytes</a></div><div class="ttdeci">DIGESTPP_ALWAYS_INLINE void store_be_bytes(unsigned char *dst, const T *src, size_t byte_offset, size_t byte_len)</div><div class="ttdef"><b>Definition</b> functions.hpp:253</div></div>
+<div class="ttc" id="anamespacedigestpp_1_1detail_html_afa8a16db71634b629de77af313d0a601"><div class="ttname"><a href="namespacedigestpp_1_1detail.html#afa8a16db71634b629de77af313d0a601">digestpp::detail::store_be_bytes</a></div><div class="ttdeci">DIGESTPP_ALWAYS_INLINE void store_be_bytes(unsigned char *dst, const T *src, size_t byte_offset, size_t byte_len)</div><div class="ttdef"><b>Definition</b> functions.hpp:244</div></div>
 <div class="ttc" id="anamespacedigestpp_html"><div class="ttname"><a href="namespacedigestpp.html">digestpp</a></div><div class="ttdoc">digestpp namespace</div><div class="ttdef"><b>Definition</b> ascon.hpp:14</div></div>
 <div class="ttc" id="asha2__constants_8hpp_html"><div class="ttname"><a href="sha2__constants_8hpp.html">sha2_constants.hpp</a></div></div>
 <div class="ttc" id="astructdigestpp_1_1detail_1_1is__xof_html"><div class="ttname"><a href="structdigestpp_1_1detail_1_1is__xof.html">digestpp::detail::is_xof</a></div><div class="ttdef"><b>Definition</b> traits.hpp:19</div></div>
+<div class="ttc" id="astructdigestpp_1_1detail_1_1scoped__zero_html"><div class="ttname"><a href="structdigestpp_1_1detail_1_1scoped__zero.html">digestpp::detail::scoped_zero</a></div><div class="ttdef"><b>Definition</b> functions.hpp:341</div></div>
 <div class="ttc" id="astructdigestpp_1_1detail_1_1sha256__constants_html"><div class="ttname"><a href="structdigestpp_1_1detail_1_1sha256__constants.html">digestpp::detail::sha256_constants</a></div><div class="ttdef"><b>Definition</b> sha2_constants.hpp:48</div></div>
 <div class="ttc" id="astructdigestpp_1_1detail_1_1sha512__constants_html"><div class="ttname"><a href="structdigestpp_1_1detail_1_1sha512__constants.html">digestpp::detail::sha512_constants</a></div><div class="ttdef"><b>Definition</b> sha2_constants.hpp:18</div></div>
 <div class="ttc" id="avalidate__hash__size_8hpp_html"><div class="ttname"><a href="validate__hash__size_8hpp.html">validate_hash_size.hpp</a></div></div>

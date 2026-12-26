@@ -96,11 +96,11 @@ $(function(){ initResizable(false); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:gace87f51275bca713bbf4beb96bfe9ea1" id="r_gace87f51275bca713bbf4beb96bfe9ea1"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt; <a class="el" href="classdigestpp_1_1detail_1_1groestl__provider.html">detail::groestl_provider</a>&lt;&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gace87f51275bca713bbf4beb96bfe9ea1">digestpp::groestl</a></td></tr>
+<tr class="memitem:gace87f51275bca713bbf4beb96bfe9ea1" id="r_gace87f51275bca713bbf4beb96bfe9ea1"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt; <a class="el" href="classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1groestl__provider.html">detail::groestl_provider</a>&lt;&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gace87f51275bca713bbf4beb96bfe9ea1">digestpp::groestl</a></td></tr>
 <tr class="memdesc:gace87f51275bca713bbf4beb96bfe9ea1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grøstl hash function.  <br /></td></tr>
 <tr class="separator:gace87f51275bca713bbf4beb96bfe9ea1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:gad4126c1e09648d3d570c9fbddc6f6ed2" id="r_gad4126c1e09648d3d570c9fbddc6f6ed2"><td class="memTemplParams" colspan="2">template&lt;size_t N&gt; </td></tr>
-<tr class="memitem:gad4126c1e09648d3d570c9fbddc6f6ed2"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#gad4126c1e09648d3d570c9fbddc6f6ed2">digestpp::static_size::groestl</a> = <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt;<a class="el" href="classdigestpp_1_1detail_1_1groestl__provider.html">detail::groestl_provider</a>&lt;N&gt;&gt;</td></tr>
+<tr class="memitem:gad4126c1e09648d3d570c9fbddc6f6ed2"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#gad4126c1e09648d3d570c9fbddc6f6ed2">digestpp::static_size::groestl</a> = <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt;<a class="el" href="classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1groestl__provider.html">detail::groestl_provider</a>&lt;N&gt;&gt;</td></tr>
 <tr class="memdesc:gad4126c1e09648d3d570c9fbddc6f6ed2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grøstl hash function (static-size version)  <br /></td></tr>
 <tr class="separator:gad4126c1e09648d3d570c9fbddc6f6ed2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -114,7 +114,7 @@ Typedefs</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">typedef <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt;<a class="el" href="classdigestpp_1_1detail_1_1groestl__provider.html">detail::groestl_provider</a>&lt;&gt; &gt; <a class="el" href="#gace87f51275bca713bbf4beb96bfe9ea1">digestpp::groestl</a></td>
+          <td class="memname">typedef <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt;<a class="el" href="classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1groestl__provider.html">detail::groestl_provider</a>&lt;&gt; &gt; <a class="el" href="#gace87f51275bca713bbf4beb96bfe9ea1">digestpp::groestl</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -137,7 +137,7 @@ Typedefs</h2></td></tr>
 <div class="line"><a class="code hl_class" href="classdigestpp_1_1hasher.html">hasher</a>.<a class="code hl_function" href="classdigestpp_1_1hasher.html#a24dd992942efbd02af353366e186625e">absorb</a>(<span class="stringliteral">&quot;The quick brown fox jumps over the lazy dog&quot;</span>);</div>
 <div class="line">std::cout &lt;&lt; <a class="code hl_class" href="classdigestpp_1_1hasher.html">hasher</a>.<a class="code hl_function" href="classdigestpp_1_1hasher.html#a1bc08bdd98e7580e14f8f9b971708c54">hexdigest</a>() &lt;&lt; <span class="charliteral">&#39;\n&#39;</span>;</div>
 <div class="ttc" id="aclassdigestpp_1_1hasher_html"><div class="ttname"><a href="classdigestpp_1_1hasher.html">digestpp::hasher</a></div><div class="ttdoc">Main class template implementing the public API for hashing.</div><div class="ttdef"><b>Definition</b> hasher.hpp:42</div></div>
-<div class="ttc" id="aclassdigestpp_1_1hasher_html_a1bc08bdd98e7580e14f8f9b971708c54"><div class="ttname"><a href="classdigestpp_1_1hasher.html#a1bc08bdd98e7580e14f8f9b971708c54">digestpp::hasher::hexdigest</a></div><div class="ttdeci">std::string hexdigest() const</div><div class="ttdoc">Return hex digest of absorbed data.</div><div class="ttdef"><b>Definition</b> hasher.hpp:398</div></div>
+<div class="ttc" id="aclassdigestpp_1_1hasher_html_a1bc08bdd98e7580e14f8f9b971708c54"><div class="ttname"><a href="classdigestpp_1_1hasher.html#a1bc08bdd98e7580e14f8f9b971708c54">digestpp::hasher::hexdigest</a></div><div class="ttdeci">std::string hexdigest() const</div><div class="ttdoc">Return hex digest of absorbed data.</div><div class="ttdef"><b>Definition</b> hasher.hpp:445</div></div>
 <div class="ttc" id="aclassdigestpp_1_1hasher_html_a24dd992942efbd02af353366e186625e"><div class="ttname"><a href="classdigestpp_1_1hasher.html#a24dd992942efbd02af353366e186625e">digestpp::hasher::absorb</a></div><div class="ttdeci">hasher &amp; absorb(const T *data, size_t len)</div><div class="ttdoc">Absorbs bytes from a C-style pointer to character buffer.</div><div class="ttdef"><b>Definition</b> hasher.hpp:91</div></div>
 </div><!-- fragment --></dd></dl>
 <dl class="section user"><dt>Example output:</dt><dd><div class="fragment"><div class="line">8c7ad62eb26a21297bc39c2d7293b4bd4d3399fa8afab29e970471739e28b301</div>
@@ -155,7 +155,7 @@ Typedefs</h2></td></tr>
 template&lt;size_t N&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#gad4126c1e09648d3d570c9fbddc6f6ed2">digestpp::static_size::groestl</a> = <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt;<a class="el" href="classdigestpp_1_1detail_1_1groestl__provider.html">detail::groestl_provider</a>&lt;N&gt;&gt;</td>
+          <td class="memname">using <a class="el" href="#gad4126c1e09648d3d570c9fbddc6f6ed2">digestpp::static_size::groestl</a> = <a class="el" href="classdigestpp_1_1hasher.html">hasher</a>&lt;<a class="el" href="classdigestpp_1_1detail_1_1DIGESTPP__CT__NAMESPACE_1_1groestl__provider.html">detail::groestl_provider</a>&lt;N&gt;&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
