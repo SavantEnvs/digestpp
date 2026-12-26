@@ -565,6 +565,28 @@ int main()
 			check(r.rc == 0 && split_lines(r.out).size() == 3, "-r ignores symlink loop without -L");
 			r = invoke({"-a", "sha256", "-r", "-L", "sub"});
 			check(r.rc == 0 && split_lines(r.out).size() == 3, "-r -L guards against infinite symlink loop");
+			r = invoke({"-a", "sha256", "-L", "sub/**"});
+			check(r.rc == 0 && split_lines(r.out).size() == 3, "-L '**' guards against infinite symlink loop");
+		}
+	}
+#endif
+
+	// 12. -L must list a directory under each of its names
+#ifndef _WIN32
+	{
+		std::error_code ec;
+		fs::create_directories(root / "two" / "real");
+		write_bytes(root / "two" / "real" / "f", "f");
+		fs::create_directory_symlink("real", root / "two" / "alias", ec);
+		if (!ec)
+		{
+			for (const auto& args : {std::vector<std::string>{"-a", "sha256", "-r", "-L", "two"},
+				std::vector<std::string>{"-a", "sha256", "-L", "two/**"}, std::vector<std::string>{"-a", "sha256", "-L", "two/**/**/f"}})
+			{
+				auto r = invoke(args);
+				check(r.rc == 0 && r.out.find("two/real/f") != std::string::npos && r.out.find("two/alias/f") != std::string::npos
+					&& split_lines(r.out).size() == 2, "-L lists the real directory and its symlink");
+			}
 		}
 	}
 #endif

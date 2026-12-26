@@ -1209,6 +1209,28 @@ int basic_self_test()
 		}
 	}
 
+	// Verify absorb(istream): streams with exceptions enabled, empty streams, streams absorbed twice, read errors
+	{
+		for (size_t sz : { size_t(0), size_t(3), size_t(65535), size_t(65536), size_t(65537), size_t(131072) })
+		{
+			std::string data(sz, 'z');
+			std::istringstream iss(data);
+			iss.exceptions(std::ios::failbit | std::ios::badbit);
+			errors += !compare("SHA256 stream with exceptions", digestpp::sha256().absorb(iss).hexdigest(),
+				digestpp::sha256().absorb(data).hexdigest());
+		}
+		std::istringstream twice("abc");
+		digestpp::sha256().absorb(twice);
+		bool stream_threw = false;
+		try { digestpp::sha256().absorb(twice); }
+		catch (const std::runtime_error&) { stream_threw = true; }
+		if (!stream_threw)
+		{
+			std::cerr << "absorbing the same stream twice was not rejected" << std::endl;
+			errors++;
+		}
+	}
+
 	// Verify remaining F-14 fixes: Ascon-CXOF customization limit, BLAKE2X limits, static_size::skein ctor
 	{
 		// Ascon-CXOF128 allows up to 256 bytes, rejects > 256 bytes
@@ -1254,6 +1276,8 @@ int basic_self_test()
 		static_assert(!std::is_constructible<digestpp::static_size::skein256<256>, size_t>::value, "static_size::skein256 must not accept runtime size");
 		static_assert(!std::is_constructible<digestpp::static_size::skein512<512>, size_t>::value, "static_size::skein512 must not accept runtime size");
 		static_assert(!std::is_constructible<digestpp::static_size::skein1024<512>, size_t>::value, "static_size::skein1024 must not accept runtime size");
+
+		static_assert(!std::is_convertible<size_t, digestpp::sha512>::value, "a number must not convert to a hasher");
 
 		// all hashers must be copy-assignable
 		static_assert(std::is_copy_assignable<digestpp::shake256>::value, "shake256 must be assignable");

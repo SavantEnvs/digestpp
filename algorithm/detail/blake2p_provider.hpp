@@ -8,6 +8,9 @@ This code is written by kerukuro and released into public domain.
 #include <stdexcept>
 
 #include "../../detail/functions.hpp"
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 #include "../../detail/absorb_data.hpp"
 #include "../../detail/validate_hash_size.hpp"
 #include "blake2_provider.hpp"
@@ -181,7 +184,9 @@ private:
 		// if() clause, because even an inactive parallel region has a noticeable cost.
 		if (num_blks >= 2)
 		{
-#pragma omp parallel for
+			// there are only P independent parts, so more threads would just wait
+			const int threads = omp_get_max_threads() < static_cast<int>(P) ? omp_get_max_threads() : static_cast<int>(P);
+#pragma omp parallel for num_threads(threads)
 			for (int i = 0; i < static_cast<int>(P); i++)
 				update_leaf(i, data, num_blks);
 			return;

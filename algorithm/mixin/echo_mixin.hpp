@@ -31,6 +31,7 @@ public:
 	 *
 	 * \param[in] salt String with salt
 	 * \throw std::runtime_error if salt size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::echo_mixin>& set_salt(const std::string& salt)
@@ -46,6 +47,7 @@ public:
 	 * \param[in] salt Pointer to salt bytes
 	 * \param[in] salt_len Salt length (in bytes)
 	 * \throw std::runtime_error if salt size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>

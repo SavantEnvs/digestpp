@@ -27,6 +27,7 @@ public:
 	 * \brief Set personalization from std::string
 	 *
 	 * \param[in] personalization Personalization string
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::skein_mixin>& set_personalization(const std::string& personalization)
@@ -42,6 +43,7 @@ public:
 	 *
 	 * \param[in] personalization Pointer to personalization bytes
 	 * \param[in] personalization_len Personalization length (in bytes)
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
@@ -54,6 +56,7 @@ public:
 	 * \brief Set key from std::string
 	 *
 	 * \param[in] key Key string
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::skein_mixin>& set_key(const std::string& key)
@@ -66,6 +69,7 @@ public:
 	 *
 	 * \param[in] key Pointer to key bytes
 	 * \param[in] key_len Key length (in bytes)
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
@@ -81,6 +85,7 @@ public:
 	 * \brief Set nonce from std::string
 	 *
 	 * \param[in] nonce Nonce string
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::skein_mixin>& set_nonce(const std::string& nonce)
@@ -96,6 +101,7 @@ public:
 	 *
 	 * \param[in] nonce Pointer to nonce bytes
 	 * \param[in] nonce_len Nonce length (in bytes)
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>

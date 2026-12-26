@@ -30,6 +30,7 @@ public:
 	 *
 	 * \param[in] salt String with salt
 	 * \throw std::runtime_error if salt size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::blake2_mixin>& set_salt(const std::string& salt)
@@ -45,6 +46,7 @@ public:
 	 * \param[in] salt Pointer to salt bytes
 	 * \param[in] salt_len Salt length (in bytes)
 	 * \throw std::runtime_error if salt size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
@@ -63,6 +65,7 @@ public:
 	 *
 	 * \param[in] personalization String with personalization
 	 * \throw std::runtime_error if personalization size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::blake2_mixin>& set_personalization(const std::string& personalization)
@@ -78,6 +81,7 @@ public:
 	 * \param[in] personalization Pointer to personalization bytes
 	 * \param[in] personalization_len Personalization length (in bytes)
 	 * \throw std::runtime_error if personalization size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
@@ -96,6 +100,7 @@ public:
 	 *
 	 * \param[in] key String with key
 	 * \throw std::runtime_error if key size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::blake2_mixin>& set_key(const std::string& key)
@@ -111,6 +116,7 @@ public:
 	 * \param[in] key Pointer to key bytes
 	 * \param[in] key_len Key length (in bytes)
 	 * \throw std::runtime_error if key size is not supported.
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>

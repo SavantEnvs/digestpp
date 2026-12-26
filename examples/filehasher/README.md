@@ -6,7 +6,7 @@
 
 ## Features
 
-- Supports **all 49 public algorithms** in `digestpp` (fixed-size hashes, variable-size hashes, and extendable output functions / XOFs) plus all optional algorithm parameters (`--key`, `--salt`, `--customization`, `--personalization`, `--nonce`, `--function-name`, with `hex:` prefix support for binary values).
+- Supports **all 54 public algorithms** in `digestpp` (fixed-size hashes, variable-size hashes, and extendable output functions / XOFs) plus all optional algorithm parameters (`--key`, `--salt`, `--customization`, `--personalization`, `--nonce`, `--function-name`, with `hex:` prefix support for binary values).
 - Compatible with `md5sum`/`sha256sum` flags (`-b`, `-t`, `-c`, `--tag`, `-z`, `--quiet`, `--status`, `-w`, `--strict`, `--ignore-missing`, `-` for stdin) and uses `digestpp::constant_time_equal` during verification.
 - Supports `rhash`-style recursive directory traversal (`-r`/`--recursive`, `-L`/`--follow`, `--include`, `--exclude`, `-o`/`--output`).
 - Cross-platform native wildcard / file-mask expansion (`*`, `?`, `[..]`, `**`, and Windows `*.*` matching extensionless files too) and full Unicode path handling on Windows (`wmain` + UTF-16 `std::filesystem::path`).

@@ -223,16 +223,13 @@ public:
 private:
 	inline void transform(const unsigned char* data, size_t num_blks)
 	{
+		const int rounds = N == 512 ? 80 : 64;
+		T W[rounds];
+		scoped_zero guard(W, sizeof(W));
 		for (size_t blk = 0; blk < num_blks; blk++)
 		{
-			T M[16];
-			for (int i = 0; i < 16; i++)
-				M[i] = load_be<T>(data + (blk * 16 + i) * sizeof(T));
-
-			const int rounds = N == 512 ? 80 : 64;
-			T W[rounds];
 			for (int t = 0; t <= 15; t++)
-				W[t] = M[t];
+				W[t] = load_be<T>(data + (blk * 16 + t) * sizeof(T));
 			for (int t = 16; t < rounds; t++)
 				W[t] = sha2_functions::sigma1(W[t - 2]) + W[t - 7] + sha2_functions::sigma0(W[t - 15]) + W[t - 16];
 

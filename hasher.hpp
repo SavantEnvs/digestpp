@@ -69,7 +69,7 @@ class hasher : public Mixin<HashProvider>
 	 */
 	template<typename H=HashProvider,
 		typename std::enable_if<!detail::is_xof<H>::value && std::is_constructible<H, size_t>::value>::type* = nullptr>
-	hasher(size_t hashsize) : provider(hashsize)
+	explicit hasher(size_t hashsize) : provider(hashsize)
 	{
 		provider.init();
 	}
@@ -146,7 +146,8 @@ class hasher : public Mixin<HashProvider>
 	/**
 	 * \brief Absorbs bytes from std::istream
 	 * \param[in] istr Stream to absorb
-	 * \throw std::runtime_error if a stream error occurs (badbit, or failbit without eofbit)
+	 * \throw std::runtime_error if a stream error occurs, or if the stream is already at its end.
+	 * Absorbing an empty stream which was not read before is fine.
 	 * \return Reference to *this
 	 * @par Example:
 	 * @code // Calculate SHA-256 digest of a file and output it in hex format
@@ -157,24 +158,31 @@ class hasher : public Mixin<HashProvider>
 	template<typename T, typename std::enable_if<detail::is_byte<T>::value>::type* = nullptr>
 	inline hasher& absorb(std::basic_istream<T>& istr)
 	{
-		if (istr.bad() || (istr.fail() && !istr.eof()))
-			throw std::runtime_error("stream read error");
+		// The stream buffer is read directly, because istream::read() sets failbit on a short last block.
+		// A stream which is already at its end is rejected here: it most likely was absorbed before.
+		typename std::basic_istream<T>::sentry ready(istr, true);
+		if (!ready)
+			throw std::runtime_error("stream read error or no data left in the stream");
 
-		const int tmp_buffer_size = 65536;
-		unsigned char buffer[tmp_buffer_size];
+		unsigned char buffer[65536];
 		detail::scoped_zero guard(buffer, sizeof(buffer));
-		while (istr.read(reinterpret_cast<T*>(buffer), sizeof(buffer)))
+		const std::streamsize buffer_size = static_cast<std::streamsize>(sizeof(buffer));
+		std::streamsize count = 0;
+		do
 		{
-			provider.update(buffer, sizeof(buffer));
-		}
-		if (istr.bad() || (istr.fail() && !istr.eof()))
-			throw std::runtime_error("stream read error");
-
-		std::streamsize gcount = istr.gcount();
-		if (gcount > 0)
-		{
-			provider.update(buffer, static_cast<size_t>(gcount));
-		}
+			try
+			{
+				count = istr.rdbuf()->sgetn(reinterpret_cast<T*>(buffer), buffer_size);
+			}
+			catch (...)
+			{
+				istr.setstate(std::ios_base::badbit);
+				throw std::runtime_error("stream read error");
+			}
+			if (count > 0)
+				provider.update(buffer, static_cast<size_t>(count));
+		} while (count == buffer_size);
+		istr.setstate(std::ios_base::eofbit);
 		return *this;
 	}
 

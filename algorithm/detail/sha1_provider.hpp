@@ -92,15 +92,12 @@ public:
 private:
 	inline void transform(const unsigned char* data, size_t num_blks)
 	{
+		uint32_t W[80];
+		scoped_zero guard(W, sizeof(W));
 		for (uint64_t blk = 0; blk < num_blks; blk++)
 		{
-			uint32_t M[16];
-			for (uint32_t i = 0; i < 64 / 4; i++)
-				M[i] = load_be<uint32_t>(data + (blk * 16 + i) * sizeof(uint32_t));
-
-			uint32_t W[80];
-			for (int t = 0; t <= 15; t++)
-				W[t] = M[t];
+			for (uint32_t t = 0; t <= 15; t++)
+				W[t] = load_be<uint32_t>(data + (blk * 16 + t) * sizeof(uint32_t));
 			for (int t = 16; t <= 79; t++)
 				W[t] = rotate_left(W[t - 3] ^ W[t - 8] ^ W[t - 14] ^ W[t - 16], 1);
 

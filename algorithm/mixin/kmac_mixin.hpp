@@ -27,6 +27,7 @@ public:
 	 * \brief Set key from std::string
 	 *
 	 * \param[in] key Key string
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::kmac_mixin>& set_key(const std::string& key)
@@ -39,6 +40,7 @@ public:
 	 *
 	 * \param[in] key Pointer to key bytes
 	 * \param[in] key_len Key length (in bytes)
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
@@ -54,6 +56,7 @@ public:
 	 * \brief Set customization from std::string
 	 *
 	 * \param[in] customization Customization string
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::kmac_mixin>& set_customization(const std::string& customization)
@@ -69,6 +72,7 @@ public:
 	 *
 	 * \param[in] customization Pointer to customization bytes
 	 * \param[in] customization_len Customization length (in bytes)
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>

@@ -100,6 +100,10 @@ int main()
 	errors += test_vectors(digestpp::shake128(), "shake128", "testvectors/shake128.txt");
 	errors += test_vectors(digestpp::shake256(), "shake256", "testvectors/shake256.txt");
 	errors += test_vectors(digestpp::cshake256(), "cshake256", "testvectors/cshake256.txt");
+	errors += test_vectors(digestpp::kmac128_xof(), "kmac128_xof", "testvectors/kmac128_xof.txt");
+	errors += test_vectors(digestpp::kmac256_xof(), "kmac256_xof", "testvectors/kmac256_xof.txt");
+	errors += test_vectors(digestpp::cshake128(), "cshake128", "testvectors/cshake128.txt");
+	errors += test_vectors(digestpp::m14(), "m14", "testvectors/m14.txt");
 	errors += test_vectors(digestpp::k12(), "k12", "testvectors/k12.txt");
 	errors += test_vectors(digestpp::kt256(), "kt256", "testvectors/kt256.txt");
 	errors += test_vectors(digestpp::kmac128(256), "kmac128", "testvectors/kmac128.txt");

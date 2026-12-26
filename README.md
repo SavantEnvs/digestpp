@@ -57,7 +57,7 @@ unsigned char buf[32] = {0};
 std::cout << digestpp::sha512(256).absorb(buf, sizeof(buf)).hexdigest() << std::endl;
 ````
 ### Hashing Files
-Read and hash a file directly using `std::ifstream` (throws `std::runtime_error` on stream I/O errors or an unopened file):
+Read and hash a file directly using `std::ifstream` (throws `std::runtime_error` on stream I/O errors, an unopened file, or a stream that is already at its end, for example because it was absorbed before):
 ````cpp
 std::ifstream file("filename", std::ios_base::in | std::ios_base::binary);
 std::cout << digestpp::sha256().absorb(file).hexdigest() << std::endl;
@@ -73,7 +73,11 @@ digestpp::sha3(256).absorb("data").digest(std::back_inserter(out));
 ````cpp
 unsigned char buf[32];
 digestpp::sha3(256).absorb("data").digest(buf, sizeof(buf));
+
+// For C arrays and std::array the size can be omitted
+digestpp::sha3(256).absorb("data").digest(buf);
 ````
+Both throw `std::runtime_error` if the buffer is too small for the digest.
 #### Output to a stream:
 ````cpp
 std::stringstream ss;
@@ -109,11 +113,11 @@ std::cout << "MAC is valid: " << ok << std::endl;
 Hasher is the main class template implementing the public API for hashing.
 
 It has two template parameters:
-- HashProvider is a class implementing the algorithm via the traditional init/update/final interface. We provide our own implementations of hash functions listed in the next section, but using the traditional interface allows anyone to trivially implement the providers as wrappers around popular libraries, such as OpenSSL, Crypto++, or Botan.
-- Mixin is a class template which can be used to inject additional functions into the public API of the hasher, for example for setting the customization string for cSHAKE, the salt for BLAKE, etc.
+- HashProvider is a class implementing the algorithm via the traditional init/update/final interface. We provide our own implementations of hash functions listed in the next section, but using the traditional interface allows anyone to trivially implement the providers as wrappers around popular libraries, such as OpenSSL, Crypto++, or Botan. In addition to `init()`, `update()` and `final()`, a provider needs `hash_size()` (in bits), `clear()` and a `static const bool is_xof` member. Providers of extendable output functions have `squeeze()` instead of `final()` and `hash_size()`.
+- Mixin is a class template which can be used to inject additional functions into the public API of the hasher, for example for setting the customization string for cSHAKE, the salt for BLAKE, etc. Set these parameters before calling `absorb()`: setting a parameter restarts the computation, so data absorbed earlier is dropped.
 
 ````cpp
-template<class HashProvider, template <class> class Mixin = detail::null_mixin>
+template<class HashProvider, template <class> class Mixin = mixin::null_mixin>
 class hasher : public Mixin<HashProvider>
 {
 public:
@@ -127,12 +131,22 @@ public:
     // Constructor with hashsize parameter
     // Used with hash functions which can produce hashes of different lengths with length specified at runtime.
     // If the requested output size is not supported by the algorithm, std::runtime_error will be thrown.
-    template<typename H=HashProvider, typename std::enable_if<!detail::is_xof<H>::value>::type* = nullptr>
-    hasher(size_t hashsize);
+    // The constructor is explicit: write "sha512 h(256);", not "sha512 h = 256;".
+    template<typename H=HashProvider,
+        typename std::enable_if<!detail::is_xof<H>::value && std::is_constructible<H, size_t>::value>::type* = nullptr>
+    explicit hasher(size_t hashsize);
+
+    // All absorb() functions return a reference to the hasher, so that calls can be chained.
+    // In case HashProvider is an extendable output function, data can't be absorbed after squeezing:
+    // std::runtime_error will be thrown. Call reset() first to start a new computation.
 
     // Absorbs bytes from a C-style pointer to a character buffer
     template<typename T, typename std::enable_if<detail::is_byte<T>::value>::type* = nullptr>
     inline hasher& absorb(const T* data, size_t len);
+
+    // Absorbs bytes from std::array
+    template<typename T, size_t N, typename std::enable_if<detail::is_byte<T>::value>::type* = nullptr>
+    inline hasher& absorb(const std::array<T, N>& arr);
 
     // Absorbs bytes from std::basic_string
     template<typename T,
@@ -143,12 +157,16 @@ public:
     // Absorbs bytes from std::string
     inline hasher& absorb(const std::string& str);
 
-    // Absorbs bytes from std::istream
-    template<typename T, typename std::enable_if<detail::is_byte<T>::value>::type* = nullptr>;
+    // Absorbs bytes from std::istream until its end
+    // If a stream error occurs, or if the stream is already at its end, std::runtime_error will be thrown.
+    // An empty stream which was not read before is accepted.
+    template<typename T, typename std::enable_if<detail::is_byte<T>::value>::type* = nullptr>
     inline hasher& absorb(std::basic_istream<T>& istr);
 
     // Absorbs bytes from an iterator sequence
-    template<typename IT>
+    template<typename IT,
+        typename std::enable_if<detail::is_byte<
+            typename std::remove_cv<typename std::iterator_traits<IT>::value_type>::type>::value>::type* = nullptr>
     inline hasher& absorb(IT begin, IT end);
 
     // In case HashProvider is an extendable output function, squeeze <len> bytes from absorbed data
@@ -156,6 +174,16 @@ public:
     template<typename T, typename H=HashProvider,
         typename std::enable_if<detail::is_byte<T>::value && detail::is_xof<H>::value>::type* = nullptr>
     inline void squeeze(T* buf, size_t len);
+
+    // Same as above, but fill a whole C array.
+    template<typename T, size_t N, typename H=HashProvider,
+        typename std::enable_if<detail::is_byte<T>::value && detail::is_xof<H>::value>::type* = nullptr>
+    inline void squeeze(T(&arr)[N]);
+
+    // Same as above, but fill a whole std::array.
+    template<typename T, size_t N, typename H=HashProvider,
+        typename std::enable_if<detail::is_byte<T>::value && detail::is_xof<H>::value>::type* = nullptr>
+    inline void squeeze(std::array<T, N>& arr);
 
     // In case HashProvider is an extendable output function, squeeze <len> bytes from absorbed data
     // and write them to the output iterator.
@@ -169,12 +197,25 @@ public:
     inline std::string hexsqueeze(size_t len);
 
     // In case HashProvider is a hash function, output binary digest to a user-provided preallocated buffer.
+    // If the buffer is too small for the digest, std::runtime_error will be thrown.
     template<typename T, typename H=HashProvider,
         typename std::enable_if<detail::is_byte<T>::value && !detail::is_xof<H>::value>::type* = nullptr>
     inline void digest(T* buf, size_t len) const;
 
+    // Same as above, but output to a C array. The size is taken from the array type.
+    template<typename T, size_t N, typename H=HashProvider,
+        typename std::enable_if<detail::is_byte<T>::value && !detail::is_xof<H>::value>::type* = nullptr>
+    inline void digest(T(&arr)[N]) const;
+
+    // Same as above, but output to std::array.
+    template<typename T, size_t N, typename H=HashProvider,
+        typename std::enable_if<detail::is_byte<T>::value && !detail::is_xof<H>::value>::type* = nullptr>
+    inline void digest(std::array<T, N>& arr) const;
+
     // In case HashProvider is a hash function, generate binary digest from absorbed data
     // and write it to an output iterator.
+    // No bounds checking is possible here, so there must be enough space for the whole digest.
+    // Prefer the functions above for raw buffers.
     template<typename OI, typename H=HashProvider,
         typename std::enable_if<!detail::is_xof<H>::value>::type* = nullptr>
     inline void digest(OI it) const;
@@ -191,9 +232,9 @@ public:
 
 Individual hash algorithms are defined by typedefs, e.g.
 ````cpp
-    typedef hasher<detail::sha3_provider> sha3;
+    typedef hasher<detail::sha3_provider<>> sha3;
 
-    typedef hasher<detail::blake_provider, detail::blake_mixin> blake;
+    typedef hasher<detail::blake_provider<>, mixin::blake_mixin> blake;
 
     // ...
 ````
@@ -283,7 +324,7 @@ A: In some usage scenarios, the required digest size is not known at compile tim
 
 Q: Why does `hasher` not support hashing non-byte types?
 
-A: Cryptographic hash functions are always defined for a sequence of bytes. We support only those data types that can be unambiguously converted to bytes (sequences of `char`, `signed char`, or `unsigned char`). Other data types should be converted to a sequence of bytes in a non-ambiguous way before they can be hashed (e.g., wide strings could be encoded using UTF-8 or another encoding), which is beyond the scope of the library.
+A: Cryptographic hash functions are always defined for a sequence of bytes. We support only those data types that can be unambiguously converted to bytes (sequences of `char`, `signed char`, `unsigned char`, or `std::byte` in C++17 and later). Other data types should be converted to a sequence of bytes in a non-ambiguous way before they can be hashed (e.g., wide strings could be encoded using UTF-8 or another encoding), which is beyond the scope of the library.
 
 
 Q: Since the output size has to be provided to the constructor, why are there separate typedefs for `sha256` and `sha512` instead of one hasher with an output size parameter: `sha2(256)` / `sha2(512)`?
@@ -305,6 +346,7 @@ A: BLAKE2 has many variants that produce incompatible digests for the same outpu
 * Included providers are written in standard C++ and may be slower than SIMD optimized implementations.
 * Only complete bytes are supported for input and output.
 * Five table-based algorithms (ECHO, Grøstl, Kupyna, Whirlpool, and Streebog) use lookup tables by default and are not constant time unless compiled with `-DDIGESTPP_CONSTANT_TIME=1`. All other 18 algorithms are constant time by default; with `-DDIGESTPP_CONSTANT_TIME=1`, all 23 algorithms are constant time.
+* BLAKE2bp, BLAKE2sp, BLAKE3 and ParallelHash use several threads for large inputs if the program is compiled with OpenMP support (for example `-fopenmp`). OpenMP starts one thread per CPU core by default, which is slow if other programs keep the cores busy; limit the number of threads with the `OMP_NUM_THREADS` environment variable in that case.
 
 ## Thread Safety
 

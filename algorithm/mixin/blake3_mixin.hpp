@@ -32,6 +32,7 @@ public:
 	 *
 	 * \param[in] key 32-byte secret key
 	 * \throw std::runtime_error if key size is not 32 bytes or if a context is already set
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::blake3_mixin>& set_key(const std::string& key)
@@ -47,6 +48,7 @@ public:
 	 * \param[in] key Pointer to 32-byte key buffer
 	 * \param[in] key_len Key length in bytes (must be 32)
 	 * \throw std::runtime_error if key size is not 32 bytes or if a context is already set
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
@@ -66,6 +68,7 @@ public:
 	 *
 	 * \param[in] context Context string (any length)
 	 * \throw std::runtime_error if a key is already set
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::blake3_mixin>& set_context(const std::string& context)
@@ -82,6 +85,7 @@ public:
 	 * \param[in] context Pointer to context bytes
 	 * \param[in] context_len Context length in bytes
 	 * \throw std::runtime_error if a key is already set
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>

@@ -397,11 +397,8 @@ private:
 			H[3] = H[3] ^ v[3] ^ v[3 + 8];
 			H[3 + 4] = H[3 + 4] ^ v[3 + 4] ^ v[3 + 8 + 4];
 		}
-		if (!k.empty())
-		{
-			zero_memory(M, sizeof(M));
-			zero_memory(v, sizeof(v));
-		}
+		zero_memory(M, sizeof(M));
+		zero_memory(v, sizeof(v));
 	}
 
     friend class blake2p_provider<T, type, HS>;

@@ -8,7 +8,9 @@ This code is part of the digestpp filehasher example and released into public do
 #include <cctype>
 #include <format>
 #include <ranges>
+#include <optional>
 #include <set>
+#include <utility>
 #include <system_error>
 
 namespace filehasher
@@ -162,6 +164,46 @@ std::vector<sorted_entry> read_sorted_dir(const fs::path& dir, std::vector<std::
 	return entries;
 }
 
+// Directories between the start of the walk and the current one, each with the pattern segment being matched.
+using active_dirs = std::set<std::pair<size_t, fs::path>>;
+
+// Registers a directory while it is being walked. Entering a directory which is already registered means that
+// a symlink leads back to one of its parents. A second way to a directory which is not a parent is not a loop.
+class loop_guard
+{
+public:
+	loop_guard(active_dirs& active, size_t segment, const fs::path& dir, bool follow_symlinks)
+		: active_(active)
+	{
+		if (!follow_symlinks)
+			return;
+		std::error_code ec;
+		fs::path canon = fs::weakly_canonical(dir, ec);
+		if (ec)
+			return;
+		auto [it, inserted] = active_.emplace(segment, std::move(canon));
+		loop_ = !inserted;
+		if (inserted)
+			it_ = it;
+	}
+
+	~loop_guard()
+	{
+		if (it_)
+			active_.erase(*it_);
+	}
+
+	loop_guard(const loop_guard&) = delete;
+	loop_guard& operator=(const loop_guard&) = delete;
+
+	bool is_loop() const { return loop_; }
+
+private:
+	active_dirs& active_;
+	std::optional<active_dirs::iterator> it_;
+	bool loop_ = false;
+};
+
 class walker
 {
 public:
@@ -174,15 +216,8 @@ public:
 		bool strip_dot_prefix,
 		const std::string* required_filename_mask)
 	{
-		std::set<fs::path> visited_dirs;
-		if (opts_.follow_symlinks)
-		{
-			std::error_code ec;
-			fs::path canon = fs::weakly_canonical(dir, ec);
-			if (!ec)
-				visited_dirs.insert(std::move(canon));
-		}
-		walk_dir_impl(dir, strip_dot_prefix, required_filename_mask, visited_dirs);
+		active_dirs active;
+		walk_dir_impl(dir, strip_dot_prefix, required_filename_mask, active);
 	}
 
 	void expand_pattern(
@@ -191,9 +226,9 @@ public:
 		const std::vector<std::string>& segments,
 		std::vector<expanded_target>& matched)
 	{
-		std::set<fs::path> visited_dirs;
+		active_dirs active;
 		std::set<std::string> seen_display;
-		match_segments(base_dir, strip_dot_prefix, segments, 0, visited_dirs, seen_display, matched);
+		match_segments(base_dir, strip_dot_prefix, segments, 0, active, seen_display, matched);
 	}
 
 private:
@@ -201,8 +236,12 @@ private:
 		const fs::path& dir,
 		bool strip_dot_prefix,
 		const std::string* required_filename_mask,
-		std::set<fs::path>& visited_dirs)
+		active_dirs& active)
 	{
+		const loop_guard guard(active, 0, dir, opts_.follow_symlinks);
+		if (guard.is_loop())
+			return;
+
 		auto entries = read_sorted_dir(dir, out_.errors);
 		for (const auto& entry : entries)
 		{
@@ -220,16 +259,7 @@ private:
 			{
 				if (dir_excluded(entry.name, opts_))
 					continue;
-				if (opts_.follow_symlinks)
-				{
-					fs::path canon = fs::weakly_canonical(entry.path, ec);
-					if (!ec)
-					{
-						if (!visited_dirs.insert(canon).second)
-							continue; // prevent symlink cycle
-					}
-				}
-				walk_dir_impl(entry.path, strip_dot_prefix, required_filename_mask, visited_dirs);
+				walk_dir_impl(entry.path, strip_dot_prefix, required_filename_mask, active);
 			}
 			else if (fs::is_regular_file(st))
 			{
@@ -251,7 +281,7 @@ private:
 		bool strip_dot_prefix,
 		const std::vector<std::string>& segments,
 		size_t idx,
-		std::set<fs::path>& visited_dirs,
+		active_dirs& active,
 		std::set<std::string>& seen_display,
 		std::vector<expanded_target>& matched)
 	{
@@ -264,8 +294,12 @@ private:
 		// Handle recursive "**" glob segment
 		if (seg == "**")
 		{
+			const loop_guard guard(active, idx, cur_dir, opts_.follow_symlinks);
+			if (guard.is_loop())
+				return;
+
 			if (!is_last)
-				match_segments(cur_dir, strip_dot_prefix, segments, idx + 1, visited_dirs, seen_display, matched);
+				match_segments(cur_dir, strip_dot_prefix, segments, idx + 1, active, seen_display, matched);
 
 			auto entries = read_sorted_dir(cur_dir, out_.errors);
 			for (const auto& entry : entries)
@@ -281,13 +315,7 @@ private:
 				{
 					if (dir_excluded(entry.name, opts_))
 						continue;
-					if (opts_.follow_symlinks)
-					{
-						fs::path canon = fs::weakly_canonical(entry.path, ec);
-						if (!ec && !visited_dirs.insert(canon).second)
-							continue;
-					}
-					match_segments(entry.path, strip_dot_prefix, segments, idx, visited_dirs, seen_display, matched);
+					match_segments(entry.path, strip_dot_prefix, segments, idx, active, seen_display, matched);
 				}
 				else if (is_last && fs::is_regular_file(st))
 				{
@@ -321,7 +349,7 @@ private:
 			}
 			else if (fs::is_directory(st) && !dir_excluded(seg, opts_))
 			{
-				match_segments(next, strip_dot_prefix, segments, idx + 1, visited_dirs, seen_display, matched);
+				match_segments(next, strip_dot_prefix, segments, idx + 1, active, seen_display, matched);
 			}
 			return;
 		}
@@ -360,7 +388,7 @@ private:
 			{
 				if (dir_excluded(entry.name, opts_))
 					continue;
-				match_segments(entry.path, strip_dot_prefix, segments, idx + 1, visited_dirs, seen_display, matched);
+				match_segments(entry.path, strip_dot_prefix, segments, idx + 1, active, seen_display, matched);
 			}
 		}
 	}

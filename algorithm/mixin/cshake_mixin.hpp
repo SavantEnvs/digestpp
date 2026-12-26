@@ -27,6 +27,7 @@ public:
 	 * \brief Set NIST function name from std::string
 	 *
 	 * \param[in] function_name NIST function name string
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::cshake_mixin>& set_function_name(const std::string& function_name)
@@ -42,6 +43,7 @@ public:
 	 *
 	 * \param[in] function_name Pointer to NIST function name bytes
 	 * \param[in] function_name_len NIST function name length (in bytes)
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
@@ -54,6 +56,7 @@ public:
 	 * \brief Set customization from std::string
 	 *
 	 * \param[in] customization Customization string
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	inline hasher<T, mixin::cshake_mixin>& set_customization(const std::string& customization)
@@ -69,6 +72,7 @@ public:
 	 *
 	 * \param[in] customization Pointer to customization bytes
 	 * \param[in] customization_len Customization length (in bytes)
+	 * \note Call this before absorb(). Setting a parameter restarts the computation, so data absorbed earlier is dropped.
 	 * \return Reference to hasher
 	 */
 	template<typename C, typename std::enable_if<detail::is_byte<C>::value>::type* = nullptr>
