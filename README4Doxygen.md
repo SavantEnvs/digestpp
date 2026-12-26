@@ -131,7 +131,6 @@ public:
     // Constructor with hashsize parameter
     // Used with hash functions which can produce hashes of different lengths with length specified at runtime.
     // If the requested output size is not supported by the algorithm, std::runtime_error will be thrown.
-    // The constructor is explicit: write "sha512 h(256);", not "sha512 h = 256;".
     template<typename H=HashProvider,
         typename std::enable_if<!detail::is_xof<H>::value && std::is_constructible<H, size_t>::value>::type* = nullptr>
     explicit hasher(size_t hashsize);
