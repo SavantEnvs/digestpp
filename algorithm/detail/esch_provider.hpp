@@ -150,7 +150,7 @@ public:
 		}
 		else if (pos < 16)
 		{
-			size_t to_copy = std::min(hss, 16 - pos);
+			size_t to_copy = (std::min)(hss, 16 - pos);
 			store_le_bytes(hash, H.data(), pos, to_copy);
 			processed += to_copy;
 			pos += to_copy;
@@ -161,7 +161,7 @@ public:
 		{
 			if (!total)
 				esch_functions::sparkle(H, hs > 256 ? 8 : 6, hs > 256 ? 8 : 7);
-			pos = std::min(hss - processed, static_cast<size_t>(16));
+			pos = (std::min)(hss - processed, static_cast<size_t>(16));
 			store_le_bytes(hash + processed, H.data(), 0, pos);
 			processed += pos;
 			total = 0;

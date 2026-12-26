@@ -6,11 +6,15 @@ This code is written by kerukuro and released into public domain.
 #define DIGESTPP_PROVIDERS_STREEBOG_CONSTANTS_HPP
 
 #include <cstdint>
+#include "../../../detail/functions.hpp"
 
 namespace digestpp
 {
 
 namespace detail
+{
+
+inline namespace DIGESTPP_CT_NAMESPACE
 {
 
 #if defined(DIGESTPP_CONSTANT_TIME) && DIGESTPP_CONSTANT_TIME
@@ -644,6 +648,8 @@ const uint64_t streebog_constants<V>::RC[12][8] = {
 };
 
 #endif
+
+} // namespace DIGESTPP_CT_NAMESPACE
 
 } // namespace detail
 

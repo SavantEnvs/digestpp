@@ -177,15 +177,24 @@ private:
 	inline void transform(const unsigned char* data, size_t num_blks)
 	{
 #ifdef _OPENMP
+		// Starting a parallel region costs more than hashing one block. This is a plain branch and not an
+		// if() clause, because even an inactive parallel region has a noticeable cost.
+		if (num_blks >= 2)
+		{
 #pragma omp parallel for
+			for (int i = 0; i < static_cast<int>(P); i++)
+				update_leaf(i, data, num_blks);
+			return;
+		}
 #endif
 		for (int i = 0; i < static_cast<int>(P); i++)
-		{
-			for (size_t blk = 0; blk < num_blks; blk++)
-			{
-				leaf[i].update(data + blk * 512 + i * 16 * sizeof(T), sizeof(T) * 16);
-			}
-		}
+			update_leaf(i, data, num_blks);
+	}
+
+	inline void update_leaf(int i, const unsigned char* data, size_t num_blks)
+	{
+		for (size_t blk = 0; blk < num_blks; blk++)
+			leaf[i].update(data + blk * 512 + i * 16 * sizeof(T), sizeof(T) * 16);
 	}
 
 	constexpr static size_t N = sizeof(T) == 8 ? 512 : 256;

@@ -285,14 +285,14 @@ public:
 		}
 		else if (pos < N / 8)
 		{
-			size_t to_copy = std::min(len, N / 8 - pos);
+			size_t to_copy = (std::min)(len, N / 8 - pos);
 			store_le_bytes(hash, H.data(), pos, to_copy);
 			processed += to_copy;
 			pos += to_copy;
 		}
 		while (processed < len)
 		{
-			pos = std::min(len - processed, N / 8);
+			pos = (std::min)(len - processed, N / 8);
 			tweak[0] = 0;
 			tweak[1] = 255ULL << 56;
 			store_le<uint64_t>(&m[0], total);

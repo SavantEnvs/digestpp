@@ -233,7 +233,7 @@ public:
 		{
 			if (cur_chunk_len < chunk_len)
 			{
-				size_t take = std::min(len, chunk_len - cur_chunk_len);
+				size_t take = (std::min)(len, chunk_len - cur_chunk_len);
 				update_chunk(data, take);
 				data += take;
 				len -= take;
@@ -289,7 +289,7 @@ public:
 					out_block_counter, root_flags | blake3_constants<void>::ROOT, out_buf);
 				out_buf_valid = true;
 			}
-			size_t take = std::min(len, block_len - out_pos);
+			size_t take = (std::min)(len, block_len - out_pos);
 			std::memcpy(hash, out_buf + out_pos, take);
 			hash += take;
 			len -= take;
@@ -390,7 +390,7 @@ private:
 				len -= full_blocks * block_len;
 			}
 
-			size_t take = std::min(len, block_len - buf_len);
+			size_t take = (std::min)(len, block_len - buf_len);
 			std::memcpy(buf + buf_len, data, take);
 			buf_len = static_cast<uint8_t>(buf_len + take);
 			data += take;

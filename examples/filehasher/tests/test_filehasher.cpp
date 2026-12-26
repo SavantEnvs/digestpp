@@ -223,6 +223,14 @@ int main()
 		check(r.rc == 2, "sha256 rejects unsupported --key");
 	}
 
+	// 2a. An output length which cannot be allocated is an error, not a crash
+	{
+		write_bytes(root / "len.txt", "x");
+		auto r = invoke({"-a", "shake256", "-l", "80000000000000000", "len.txt"});
+		check(r.rc == 1 && !r.err.empty(), "huge --length is reported as an error");
+		fs::remove(root / "len.txt");
+	}
+
 	// 3. Standard reference digests & parameter syntax
 	{
 		auto r = invoke({"-a", "sha256", "hello.txt"});
@@ -413,12 +421,48 @@ int main()
 		check(r.rc == 1, "-c --strict fails on malformed line");
 	}
 
+	// 7a. --ignore-missing must not hide files which exist but cannot be examined
+#ifndef _WIN32
+	{
+		std::error_code ec;
+		fs::create_symlink("cycle.bin", root / "cycle.bin", ec);
+		if (!ec)
+		{
+			std::string sums = invoke({"-a", "sha256", "hello.txt"}).out + std::string(64, '0') + "  cycle.bin\n";
+			write_bytes(root / "cycle.sha256", sums);
+			auto r = invoke({"-c", "-a", "sha256", "--ignore-missing", "cycle.sha256"});
+			check(r.rc == 1 && r.out.find("cycle.bin: FAILED open or read") != std::string::npos,
+				"--ignore-missing reports files that cannot be examined");
+			fs::remove(root / "cycle.bin", ec);
+			fs::remove(root / "cycle.sha256", ec);
+		}
+	}
+#endif
+
 	// 8. -z / --zero NUL-terminated records
 	{
 		auto r = invoke({"-a", "sha256", "-z", "hello.txt", "empty.bin"});
 		size_t nul_count = static_cast<size_t>(std::count(r.out.begin(), r.out.end(), '\0'));
 		check(r.rc == 0 && nul_count == 2 && !r.out.empty() && r.out.back() == '\0',
 			"-z produces NUL-terminated records");
+	}
+
+	// 8a. -o must not truncate a file which is about to be read
+	{
+		write_bytes(root / "keep.txt", "precious");
+		auto r = invoke({"-a", "sha256", "-o", "keep.txt", "keep.txt"});
+		check(r.rc == 1 && read_bytes(root / "keep.txt") == "precious", "-o refuses to overwrite an input file");
+		write_bytes(root / "keep.sha256", invoke({"-a", "sha256", "keep.txt"}).out);
+		std::string before = read_bytes(root / "keep.sha256");
+		r = invoke({"-c", "-a", "sha256", "-o", "keep.sha256", "keep.sha256"});
+		check(r.rc == 1 && read_bytes(root / "keep.sha256") == before, "-c -o refuses to overwrite the checksum file");
+		fs::create_directories(root / "tree");
+		write_bytes(root / "tree" / "a", "a");
+		r = invoke({"-a", "sha256", "-r", "tree", "-o", "tree/SUMS"});
+		check(r.rc == 0 && split_lines(read_bytes(root / "tree" / "SUMS")).size() == 1, "-r does not hash its own output file");
+		fs::remove_all(root / "tree");
+		fs::remove(root / "keep.txt");
+		fs::remove(root / "keep.sha256");
 	}
 
 	// 9. Directory without -r, recursive -r, --include/--exclude
@@ -450,6 +494,19 @@ int main()
 			&& !has("ignored_dir/skip.txt") && !has("sub/b.log"),
 			"-r --include/--exclude filters correctly");
 	}
+
+	// 9a. A newline in a checked file name must not produce a separate "OK" line
+#ifndef _WIN32
+	{
+		const std::string evil = "x\nimportant.bin";
+		write_bytes(root / evil, "x");
+		write_bytes(root / "evil.sha256", invoke({"-a", "sha256", evil}).out);
+		auto r = invoke({"-c", "-a", "sha256", "evil.sha256"});
+		check(r.rc == 0 && r.out == "\\x\\nimportant.bin: OK\n", "file names are escaped in check mode output");
+		fs::remove(root / evil);
+		fs::remove(root / "evil.sha256");
+	}
+#endif
 
 	// 10. Native file masks / wildcards, Unicode round-trip, Windows *.* vs POSIX *.*
 	{

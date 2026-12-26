@@ -117,7 +117,7 @@ public:
 		}
 		else if (pos < r)
 		{
-			size_t to_copy = std::min(hs, r - pos);
+			size_t to_copy = (std::min)(hs, r - pos);
 			store_le_bytes(hash, H.data(), pos, to_copy);
 			processed += to_copy;
 			pos += to_copy;
@@ -131,7 +131,7 @@ public:
 		{
 			if (processed)
 				transform(m.data(), 1);
-			pos = std::min(hs - processed, r);
+			pos = (std::min)(hs - processed, r);
 			store_le_bytes(hash + processed, H.data(), 0, pos);
 			processed += pos;
 		}
@@ -192,7 +192,7 @@ private:
 	std::array<uint64_t, 5> H;
 	std::array<unsigned char, 64> m;
 	std::string Z;
-	const size_t rate = 64;
+	constexpr static size_t rate = 64;
 	size_t pos;
 	uint64_t total;
 	bool squeezing;

@@ -147,7 +147,7 @@ public:
 		}
 		else if (pos < r)
 		{
-			size_t to_copy = std::min(hs, r - pos);
+			size_t to_copy = (std::min)(hs, r - pos);
 			store_le_bytes(hash, A.data(), pos, to_copy);
 			processed += to_copy;
 			pos += to_copy;
@@ -160,7 +160,7 @@ public:
 		{
 			if (processed)
 				sha3_functions::transform<R>(A.data());
-			pos = std::min(hs - processed, r);
+			pos = (std::min)(hs - processed, r);
 			store_le_bytes(hash + processed, A.data(), 0, pos);
 			processed += pos;
 		}
@@ -181,7 +181,7 @@ private:
 	std::array<unsigned char, 168> m;
 	std::string N;
 	std::string S;
-	const size_t rate = B == 128 ? 1344 : 1088;
+	constexpr static size_t rate = B == 128 ? 1344 : 1088;
 	size_t pos;
 	size_t total;
 	bool squeezing;

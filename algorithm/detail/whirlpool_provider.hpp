@@ -19,6 +19,9 @@ namespace digestpp
 namespace detail
 {
 
+inline namespace DIGESTPP_CT_NAMESPACE
+{
+
 namespace whirlpool_functions
 {
 #if DIGESTPP_CONSTANT_TIME
@@ -275,6 +278,8 @@ private:
 	uint64_t total;
 
 };
+
+} // namespace DIGESTPP_CT_NAMESPACE
 
 } // namespace detail
 

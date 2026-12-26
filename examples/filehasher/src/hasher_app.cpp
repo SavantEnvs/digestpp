@@ -11,6 +11,7 @@ This code is part of the digestpp filehasher example and released into public do
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <exception>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -121,6 +122,12 @@ std::string gnu_escape(std::string_view name)
 	return out;
 }
 
+// Escape names taken from a checksum file the way coreutils does, so that they cannot fake extra result lines.
+std::string printable_name(std::string_view name)
+{
+	return needs_gnu_escape(name) ? "\\" + gnu_escape(name) : std::string(name);
+}
+
 std::expected<std::string, std::string> gnu_unescape(std::string_view name)
 {
 	std::string out;
@@ -180,11 +187,13 @@ std::expected<std::string, std::string> hash_file_path(
 	not_found = false;
 	std::error_code ec;
 	auto st = std::filesystem::status(path, ec);
-	if (ec || !std::filesystem::exists(st))
+	if (st.type() == std::filesystem::file_type::not_found)
 	{
 		not_found = true;
 		return std::unexpected("No such file or directory");
 	}
+	if (ec) // for example, permission denied: the file may exist, so it must not count as missing
+		return std::unexpected(ec.message());
 	if (std::filesystem::is_directory(st))
 		return std::unexpected("Is a directory");
 
@@ -193,6 +202,19 @@ std::expected<std::string, std::string> hash_file_path(
 		return std::unexpected("Failed to open file");
 
 	return hash_istream(file, hasher, buffer);
+}
+
+// Opening the output file truncates it, so it must not be one of the files that are still to be read.
+bool output_is_an_input(const std::string& output_file, const expand_result& expanded)
+{
+	const std::filesystem::path out_path = path_from_utf8(output_file);
+	for (const auto& target : expanded.targets)
+	{
+		std::error_code ec;
+		if (!target.is_stdin && std::filesystem::equivalent(target.fs_path, out_path, ec) && !ec)
+			return true;
+	}
+	return false;
 }
 
 struct parsed_checksum_line
@@ -302,6 +324,19 @@ int run_hash_mode(
 	}
 	std::unique_ptr<any_hasher> hasher = std::move(*hasher_res);
 
+	expand_options exp_opts{
+		opts.recursive,
+		opts.follow_symlinks,
+		opts.includes,
+		opts.excludes
+	};
+	expand_result expanded = expand_inputs(opts.inputs, exp_opts);
+	if (opts.output_file && output_is_an_input(*opts.output_file, expanded))
+	{
+		std::println(stderr_stream, "{}: {}: input file is output file", prog, *opts.output_file);
+		return 1;
+	}
+
 	std::ofstream out_file;
 	std::ostream* out = &stdout_stream;
 	if (opts.output_file)
@@ -318,14 +353,6 @@ int run_hash_mode(
 	{
 		ensure_binary_stdout(stdout_stream);
 	}
-
-	expand_options exp_opts{
-		opts.recursive,
-		opts.follow_symlinks,
-		opts.includes,
-		opts.excludes
-	};
-	expand_result expanded = expand_inputs(opts.inputs, exp_opts);
 
 	bool had_error = false;
 	for (const std::string& err : expanded.errors)
@@ -419,6 +446,19 @@ int run_check_mode(
 		explicit_hasher = std::move(*hasher_res);
 	}
 
+	expand_options exp_opts{
+		false,
+		opts.follow_symlinks,
+		{},
+		{}
+	};
+	expand_result expanded = expand_inputs(opts.inputs, exp_opts);
+	if (opts.output_file && output_is_an_input(*opts.output_file, expanded))
+	{
+		std::println(stderr_stream, "{}: {}: input file is output file", prog, *opts.output_file);
+		return 1;
+	}
+
 	std::ofstream out_file;
 	std::ostream* out = &stdout_stream;
 	if (opts.output_file)
@@ -431,14 +471,6 @@ int run_check_mode(
 		}
 		out = &out_file;
 	}
-
-	expand_options exp_opts{
-		false,
-		opts.follow_symlinks,
-		{},
-		{}
-	};
-	expand_result expanded = expand_inputs(opts.inputs, exp_opts);
 
 	bool had_error = false;
 	for (const std::string& err : expanded.errors)
@@ -568,8 +600,8 @@ int run_check_mode(
 				++read_errors;
 				if (!opts.status_only)
 				{
-					std::println(stderr_stream, "{}: {}: {}", prog, parsed->filename, actual.error());
-					std::string msg = std::format("{}: FAILED open or read\n", parsed->filename);
+					std::println(stderr_stream, "{}: {}: {}", prog, printable_name(parsed->filename), actual.error());
+					std::string msg = std::format("{}: FAILED open or read\n", printable_name(parsed->filename));
 					out->write(msg.data(), static_cast<std::streamsize>(msg.size()));
 				}
 				continue;
@@ -581,7 +613,7 @@ int run_check_mode(
 			{
 				if (!opts.quiet && !opts.status_only)
 				{
-					std::string msg = std::format("{}: OK\n", parsed->filename);
+					std::string msg = std::format("{}: OK\n", printable_name(parsed->filename));
 					out->write(msg.data(), static_cast<std::streamsize>(msg.size()));
 				}
 			}
@@ -590,7 +622,7 @@ int run_check_mode(
 				++mismatches;
 				if (!opts.status_only)
 				{
-					std::string msg = std::format("{}: FAILED\n", parsed->filename);
+					std::string msg = std::format("{}: FAILED\n", printable_name(parsed->filename));
 					out->write(msg.data(), static_cast<std::streamsize>(msg.size()));
 				}
 			}
@@ -705,9 +737,17 @@ int execute(
 		return 0;
 	}
 
-	if (opts.check)
-		return run_check_mode(opts, program_name, stdin_stream, stdout_stream, stderr_stream);
-	return run_hash_mode(opts, program_name, stdin_stream, stdout_stream, stderr_stream);
+	try
+	{
+		if (opts.check)
+			return run_check_mode(opts, program_name, stdin_stream, stdout_stream, stderr_stream);
+		return run_hash_mode(opts, program_name, stdin_stream, stdout_stream, stderr_stream);
+	}
+	catch (const std::exception& e) // for example, std::bad_alloc for a huge --length
+	{
+		std::println(stderr_stream, "{}: {}", program_name, e.what());
+		return 1;
+	}
 }
 
 int execute(const cli_options& opts, std::string_view program_name)

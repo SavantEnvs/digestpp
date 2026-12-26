@@ -39,6 +39,14 @@ This code is written by kerukuro and released into public domain.
 #  define DIGESTPP_CONSTANT_TIME 0
 #endif
 
+// Code that depends on DIGESTPP_CONSTANT_TIME lives in a namespace whose name depends on it as well.
+// Otherwise the linker is free to merge the two variants when both are present in one program.
+#if DIGESTPP_CONSTANT_TIME
+#  define DIGESTPP_CT_NAMESPACE ct_enabled
+#else
+#  define DIGESTPP_CT_NAMESPACE ct_disabled
+#endif
+
 #if defined(__GNUC__) || defined(__clang__)
 #  define DIGESTPP_ALWAYS_INLINE __attribute__((always_inline)) inline
 #elif defined(_MSC_VER)

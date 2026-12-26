@@ -21,6 +21,9 @@ namespace digestpp
 namespace detail
 {
 
+inline namespace DIGESTPP_CT_NAMESPACE
+{
+
 namespace kupyna_functions
 {
 #if defined(DIGESTPP_CONSTANT_TIME) && DIGESTPP_CONSTANT_TIME
@@ -1807,6 +1810,8 @@ private:
 	uint64_t total;
 
 };
+
+} // namespace DIGESTPP_CT_NAMESPACE
 
 } // namespace detail
 

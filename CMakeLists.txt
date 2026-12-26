@@ -68,7 +68,7 @@ endif()
 
 target_include_directories(digestpp INTERFACE
     $<BUILD_INTERFACE:${VIRTUAL_INCLUDE_DIR}>
-    $<INSTALL_INTERFACE:include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 target_compile_features(digestpp INTERFACE cxx_std_11)
 

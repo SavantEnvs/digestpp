@@ -196,10 +196,14 @@ class hasher : public Mixin<HashProvider>
 			typename std::remove_cv<typename std::iterator_traits<IT>::value_type>::type>::value>::type* = nullptr>
 	inline hasher& absorb(IT begin, IT end)
 	{
+		unsigned char buffer[1024];
+		detail::scoped_zero guard(buffer, sizeof(buffer));
 		while (begin != end)
 		{
-			unsigned char byte = static_cast<unsigned char>(*begin++);
-			provider.update(&byte, 1);
+			size_t len = 0;
+			while (len < sizeof(buffer) && begin != end)
+				buffer[len++] = static_cast<unsigned char>(*begin++);
+			provider.update(buffer, len);
 		}
 		return *this;
 	}
@@ -356,7 +360,42 @@ class hasher : public Mixin<HashProvider>
 	}
 
 	/**
+	 * \brief Output binary digest into a C array.
+	 *
+	 * Same as digest(buf, len), with the length taken from the array type.
+	 *
+	 * \available_if HashProvider is a hash function (not XOF)
+	 *
+	 * \param[out] arr Array to write the digest to; must be of byte type
+	 * \throw std::runtime_error if the array is not big enough to fit the calculated digest
+	 */
+	template<typename T, size_t N, typename H=HashProvider,
+		typename std::enable_if<detail::is_byte<T>::value && !detail::is_xof<H>::value>::type* = nullptr>
+	inline void digest(T(&arr)[N]) const
+	{
+		digest(arr, N);
+	}
+
+	/**
+	 * \brief Output binary digest into std::array.
+	 *
+	 * \available_if HashProvider is a hash function (not XOF)
+	 *
+	 * \param[out] arr Array to write the digest to; must be of byte type
+	 * \throw std::runtime_error if the array is not big enough to fit the calculated digest
+	 */
+	template<typename T, size_t N, typename H=HashProvider,
+		typename std::enable_if<detail::is_byte<T>::value && !detail::is_xof<H>::value>::type* = nullptr>
+	inline void digest(std::array<T, N>& arr) const
+	{
+		digest(arr.data(), N);
+	}
+
+	/**
 	 * \brief Write binary digest into an output iterator.
+	 *
+	 * No bounds checking is possible here. Do not pass a raw pointer unless it points to
+	 * at least as many bytes as the digest size; prefer digest(buf, len).
 	 *
 	 * This function does not change the state of the hasher and can be called multiple times, producing the same result.
 	 * To reset the state and start new digest calculation, use \ref reset function.

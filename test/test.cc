@@ -1042,6 +1042,19 @@ int basic_self_test()
 		errors += !compare("BLAKE2S clear salt/personalization", b2s.absorb(ts).hexdigest(), b2s_plain);
 	}
 
+	// Verify absorb(IT, IT) around its internal buffer size, also for single pass iterators
+	for (size_t sz : { size_t(0), size_t(1), size_t(1023), size_t(1024), size_t(1025), size_t(5000) })
+	{
+		std::string data(sz, 'q');
+		for (size_t i = 0; i < sz; i++)
+			data[i] = static_cast<char>(i * 31);
+		std::istringstream iss(data);
+		std::string expected = digestpp::sha256().absorb(data).hexdigest();
+		errors += !compare("SHA256 iterators", digestpp::sha256().absorb(data.begin(), data.end()).hexdigest(), expected);
+		errors += !compare("SHA256 input iterators", digestpp::sha256().absorb(
+			std::istreambuf_iterator<char>(iss), std::istreambuf_iterator<char>()).hexdigest(), expected);
+	}
+
 	// Verify absorb(IT, IT) accepts byte iterators and rejects non-byte iterators (F-11)
 	{
 		static_assert(can_absorb_iter<digestpp::sha256, const char*>::value, "const char* should be accepted");
@@ -1174,6 +1187,28 @@ int basic_self_test()
 		}
 	}
 
+	// Verify that digest(array) is bounds checked and does not decay to the output iterator overload
+	{
+		digestpp::sha512 h;
+		h.absorb(ts);
+		unsigned char big[64];
+		std::array<unsigned char, 64> big_arr;
+		h.digest(big);
+		h.digest(big_arr);
+		errors += !compare("SHA512 digest(T[64])", digestpp::detail::bytes_to_hex(big, 64), h.hexdigest());
+		errors += !compare("SHA512 digest(std::array)", digestpp::detail::bytes_to_hex(big_arr.data(), 64), h.hexdigest());
+		struct { unsigned char small[16]; unsigned char guard[64]; } b;
+		std::memset(&b, 0xAA, sizeof(b));
+		bool arr_threw = false;
+		try { h.digest(b.small); }
+		catch (const std::runtime_error&) { arr_threw = true; }
+		if (!arr_threw || std::count(b.guard, b.guard + 64, 0xAA) != 64)
+		{
+			std::cerr << "SHA512 digest(T[16]) was not rejected" << std::endl;
+			errors++;
+		}
+	}
+
 	// Verify remaining F-14 fixes: Ascon-CXOF customization limit, BLAKE2X limits, static_size::skein ctor
 	{
 		// Ascon-CXOF128 allows up to 256 bytes, rejects > 256 bytes
@@ -1219,6 +1254,18 @@ int basic_self_test()
 		static_assert(!std::is_constructible<digestpp::static_size::skein256<256>, size_t>::value, "static_size::skein256 must not accept runtime size");
 		static_assert(!std::is_constructible<digestpp::static_size::skein512<512>, size_t>::value, "static_size::skein512 must not accept runtime size");
 		static_assert(!std::is_constructible<digestpp::static_size::skein1024<512>, size_t>::value, "static_size::skein1024 must not accept runtime size");
+
+		// all hashers must be copy-assignable
+		static_assert(std::is_copy_assignable<digestpp::shake256>::value, "shake256 must be assignable");
+		static_assert(std::is_copy_assignable<digestpp::cshake128>::value, "cshake128 must be assignable");
+		static_assert(std::is_copy_assignable<digestpp::kmac256>::value, "kmac256 must be assignable");
+		static_assert(std::is_copy_assignable<digestpp::k12>::value, "k12 must be assignable");
+		static_assert(std::is_copy_assignable<digestpp::parallelhash128>::value, "parallelhash128 must be assignable");
+		static_assert(std::is_copy_assignable<digestpp::ascon_hash>::value, "ascon_hash must be assignable");
+		digestpp::shake256 sh_a, sh_b;
+		sh_a.absorb("abc");
+		sh_b = sh_a;
+		errors += !compare("SHAKE256 assignment", sh_b.hexsqueeze(200), sh_a.hexsqueeze(200));
 	}
 
 	// Verify zero-length nullptr inputs across absorb, squeeze, and all raw-pointer mixins (F-12)
