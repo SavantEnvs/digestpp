@@ -1,0 +1,9 @@
+project: savantenvs/digestpp
+target: fuzz_xof
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz_xof/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_xof
+    libfuzzer: true
+    timeout: 30
